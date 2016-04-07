@@ -12,44 +12,15 @@ CDH5 arrive avec Hadoop/HDFS et de nombreux autres outils que Spark (Hive, Pig, 
 
 Installé **sans** CDH5, Spark sera moins exigeant pour les ressources de votre ordinateur. Aussi, il vous sera possible d'utiliser une version plus récente, comme 1.5.x, qui permet entre autres de se servir de SparkR. Pour le moment, l'installation de Hadoop/HDFS n'est pas encouragée (car plus complexe que celle de Spark) mais Hadoop n'est pas indispensable pour (re)faire les travaux pratiques ou réaliser les projets sur des volumes de données limités (ne nécessitant pas un stockage HDFS des données, ni la distribution des calculs sur plusieurs nœuds).
 
-Ci-dessous nous avons brièvement décrit des procédures d'installation conseillées pour différents systèmes d'exploitation. D'autres possibilités existent (par exemple, installation directe de Spark sur Windows 7 ou 8, ou sur MacOS, ou de CDH5 sur MacOS), la liste ci-dessous n'est pas exhaustive. Notez aussi que lors de l'installation vous pourrez rencontrer des difficultés spécifiques que nous n'avons pas rencontrées ; il sera nécessaire alors de chercher sur Internet des solutions à ces difficultés (divers forums abordent ce sujet). Nous ne disposons pas des ressources nécessaires pour vous assister individuellement dans l'installation.
+Ci-dessous nous avons brièvement décrit des procédures d'installation conseillées pour ubuntu le système que nous utiliserons au Cnam Liban Beyrouth. D'autres possibilités existent (par exemple, installation directe de Spark sur Windows 7 ou 8, ou sur MacOS, ou de CDH5 sur MacOS), la liste ci-dessous n'est pas exhaustive. Notez aussi que lors de l'installation vous pourrez rencontrer des difficultés spécifiques que nous n'avons pas rencontrées ; il sera nécessaire alors de chercher sur Internet des solutions à ces difficultés (divers forums abordent ce sujet). Nous ne disposons pas des ressources nécessaires pour vous assister individuellement dans l'installation.
 
 Procédures d'installation conseillées :
 
-.. :ref:`installationWinBig` : installer VirtualBox et créer une machine virtuelle VM CDH5 (qui inclut Spark)
-
-.. :ref:`installationWinSmall` : installer VirtualBox et créer une machine virtuelle linux avec java + scala + Spark
-
-:ref:`installationLinux` : installation directe de Spark (avec java + scala) ubuntu, c'est celle que nous utiliserons par la suite pour nos TP au Cnam Liban Beyrouth.
+installation directe de Spark (avec java + scala) ubuntu, c'est celle que nous utiliserons par la suite pour nos TP au Cnam Liban Beyrouth.
 
 .. :ref:`installationMacOS` : installation directe de Spark (avec java + scala)
 
 
-.. _installationWinBig:
-
-1. Windows (XP, 7, 8, 8.1, 10), > 4 Go RAM
-===========================================
-
-#. :ref:`installationVirtualBox`
-#. :ref:`installationCDH5`
-#. Lancement du gestionnaire de machines VirtualBox, démarrage de la machine virtuelle `cloudera-quickstart-vm-...`, ouverture d'une fenêtre terminal et vérification en lançant ``spark-shell``.
-
-
-.. _installationWinSmall:
-
-2. Windows (XP, 7, 8, 8.1, 10), < 4 Go RAM
-==========================================
-
-#. :ref:`installationVirtualBox`
-#. :ref:`installationLinuxMint`
-#. :ref:`installationJava`
-#. :ref:`installationScala`
-#. [:ref:`installationHadoop`] - plus complexe, pas indispensable
-#. :ref:`installationSpark`
-#. :ref:`configurationVerification`
-
-
-_installationLinux:
 
 3. Linux
 ========
@@ -61,60 +32,19 @@ _installationLinux:
 #. :ref:`configurationVerification`
 
 
-.. .. _installationMacOS:
-.. 
-.. 4. MacOS (basé sur UNIX)
-.. ========================
-.. 
-.. #. :ref:`installationJava`
-.. #. :ref:`installationScala`
-.. #. [:ref:`installationHadoop`] - plus complexe, pas indispensable
-.. #. :ref:`installationSpark`
-.. #. :ref:`configurationVerification`
-.. 
-.. Noter qu'il est également possible d'installer VirtualBox sur MacOS et ensuite une machine virtuelle CDH5 pour VirtualBox.
 
+.. _installationLinuxUbuntu:
 
---------------------------------------------------------------------------------------------------------------------------
-
-.. _installationVirtualBox:
-
-Installation de VirtualBox sur Windows
-======================================
-
-Examiner les exigences de VirtualBox, notamment pour ce qui concerne l'unité centrale, la quantité de mémoire vive nécessaire et le système d'exploitation hôte accepté, sur `https://www.virtualbox.org/wiki/End-user_documentation <https://www.virtualbox.org/wiki/End-user_documentation>`_.
-
-Télécharger VirtualBox à partir de `https://www.virtualbox.org/wiki/Downloads <https://www.virtualbox.org/wiki/Downloads>`_, en choisissant la version la plus récente pour Windows (VirtualBox 5.0.10 for Windows hosts). Laisser s'enregistrer le fichier (``VirtualBox-5.0.10-104061-Win.exe``) dans le répertoire Windows Téléchargements.
-
-Exécution du fichier téléchargé (``VirtualBox-5.0.10-104061-Win.exe``). Garder un raccourci vers (le gestionnaire de machines) VirtualBox sur le bureau Windows.
-
-
-.. _installationCDH5:
-
-Installation de la machine virtuelle CDH5 QuickStart VM pour VirtualBox
-=======================================================================
-
-A partir de `http://www.cloudera.com/content/www/en-us/documentation/enterprise/latest/topics/cloudera_quickstart_vm.html <http://www.cloudera.com/content/www/en-us/documentation/enterprise/latest/topics/cloudera_quickstart_vm.html>`_, télécharger la dernière version en suivant le lien **Cloudera QuickStart VM Download**. Choisir une version pour VirtualBox. On vous demandera de remplir un formulaire avant de vous donner accès au téléchargement. Laisser s'enregistrer le fichier dans le répertoire Windows Téléchargements.
-
-Décompresser le fichier téléchargé, le résultat sera un fichier avec la terminaison ``.vmdk``.
-
-Lancer VirtualBox, créer une nouvelle machine virtuelle (bouton **Nouvelle**), choisir une quantité de mémoire d'au minimum 4 Go mais inférieure à la mémoire physiquement disponible sur votre ordinateur. Dans la fenêtre **Disque dur**, cocher *Utiliser un fichier de disque dur virtuel existant* et choisir dans le menu déroulant ``cloudera-...-.vmdk``. Finaliser la création de la machine virtuelle. Dans **Configuration**, choisir au moins 80 Mo de mémoire vidéo (volet **Affichage**), choisir 1 ou plusieurs CPU en fonction du nombre de cœurs disponibles sur votre ordinateur (volet **Système**, onglet *Processeur*), choisir *Presse-papier partagé : Bidirectionnel* (volet **Général**, onglet *Avancé*).
-
-
-.. _installationLinuxMint:
-
-Installation de Linux Mint
+Installation de Linux Ubuntu
 ==========================
 
-Nous avons choisi Linux Mint car il s'installe très facilement et arrive déjà bien équipé. Vous pouvez bien entendu installer une autre distribution linux si vous la préférez.
+Nous avons choisi Linux UBUNTU car il s'installe très facilement et arrive déjà bien équipé. Vous pouvez bien entendu installer une autre distribution linux si vous la préférez.
 
-Télécharger d'abord linux Mint à partir de `http://www.linuxmint.com/download.php <http://www.linuxmint.com/download.php>`_, choisir ``Cinnamon  64-bit`` ou ``KDE  64-bit`` suivant le type d'interface que vous préférez (par défaut, ``Cinnamon``). Laisser s'enregistrer le fichier (``linuxmint-17.2-cinnamon-64bit.iso``) dans le répertoire Windows Téléchargements.
+Télécharger d'abord linux Ubuntu à partir de `http://www.ubuntu.com/download/desktop <http://www.ubuntu.com/download/desktop>`_, choisir ``Ubuntu 15.10  64-bit``  suivant le type d'interface que vous préférez . Suivre la procedre suivante pour préparer un stick USB https://doc.ubuntu-fr.org/live_usb . Il est à noter que pendant les tp je peux vous fournir le 'live_usb' prêt à être installé.
 
-Lancer VirtualBox, créer une nouvelle machine virtuelle (bouton **Nouvelle**) de type *Linux*, *Other linux (64 bit)*, choisir une quantité de mémoire d'au minimum 512 Mo (de préférence 1 Go) mais inférieure à la mémoire physiquement disponible sur votre ordinateur. Dans la fenêtre **Disque dur**, cocher *Créer un disque dur virtuel maintenant*, dans la fenêtre **Type de fichier de disque dur** laisser coché *VDI*, dans la fenêtre **Stockage sur disque dur physique** laisser coché *Dynamiquement alloué*, dans la fenêtre **Emplacement du fichier et taille** laisser l'emplacement par défaut et choisir une taille d'au moins 16 Go, finaliser la création de la machine virtuelle.
+   .. code-block:: bash
 
-Ensuite, dans VirtualBox, choisir la machine virtuelle nouvellement créée et cliquer sur le bouton **Configuration**, choisir au moins 80 Mo de mémoire vidéo (volet **Affichage**), choisir 1 ou plusieurs CPU en fonction du nombre de cœurs disponibles sur votre ordinateur (volet **Système**, onglet *Processeur*), choisir *Presse-papier partagé : Bidirectionnel* (volet **Général**, onglet *Avancé*).
-
-Dans VirtualBox, choisir la machine virtuelle nouvellement créée et cliquer sur le bouton **Démarrer**. Choisir comme *fichier de disque optique virtuel* le fichier ``linuxmint...iso`` téléchargé et cliquer sur le bouton *Démarrer*. Cliquer ensuite sur l'icône d'installation qui a l'aspect d'un CD (*Install Linux Mint*). Lors de l'installation, bien choisir la langue (Français) et le fuseau horaire.
+   sudo dd if=ubuntu-15.10-desktop-i386.iso of=/dev/sdb bs=1M
 
 
 .. _installationJava:
@@ -122,15 +52,15 @@ Dans VirtualBox, choisir la machine virtuelle nouvellement créée et cliquer su
 Installation de la dernière version de Java
 ===========================================
 
-Il est probable qu'un *java runtime environment* récent soit déjà disponible, mais pas nécessairement la dernière version du *java development kit*, qui est nécessaire. Pour l'installer, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+Il est probable qu'un *java runtime environment* récent soit déjà disponible, mais pas nécessairement la dernière version du *java development kit*, qui est nécessaire. Pour l'installer, dans une fenêtre terminal sur linux Ubuntu entrer les commandes qui suivent ``$`` :
 
    .. code-block:: bash
     
     $ sudo apt-add-repository ppa:webupd8team/java
     $ sudo apt-get update
-    $ sudo apt-get install oracle-java7-installer
+    $ sudo apt-get install oracle-java8-installer
 
-D'autres distributions linux possèdent d'autres outils de gestion d'installation : ``yum`` (Red Hat, Fedora, CentOS, ...), ``yast`` (OpenSuze), etc., avec leurs propres options, ou un utilitaire avec une interface graphique. Vous devrez vous en servir si vous avez préféré une autre distribution à linux Mint.
+D'autres distributions linux possèdent d'autres outils de gestion d'installation : ``yum`` (Red Hat, Fedora, CentOS, ...), ``yast`` (OpenSuze), etc., avec leurs propres options, ou un utilitaire avec une interface graphique. Vous devrez vous en servir si vous avez préféré une autre distribution à linux Ubuntu.
 
 
 .. _installationScala:
@@ -138,14 +68,14 @@ D'autres distributions linux possèdent d'autres outils de gestion d'installatio
 Installation de la bonne version de Scala
 =========================================
 
-Les versions Spark 1.3 à 1.5 utilisent Scala 10. Pour l'installer, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+Les versions Spark 1.3 à 1.6 utilisent Scala 10. Pour l'installer, dans une fenêtre terminal sur linux Ubuntu entrer les commandes qui suivent ``$`` :
 
    .. code-block:: bash
     
-    $ cd ~/Téléchargements
-    $ wget http://www.scala-lang.org/files/archive/scala-2.10.4.tgz
-    $ sudo mkdir /usr/local/src/scala
-    $ sudo tar xvf scala-2.10.4.tgz -C /usr/local/src/scala/
+    $ cd ~/pourSpark
+    $ wget http://www.scala-lang.org/files/archive/scala-2.11.8.tgz
+    $ sudo mkdir /opt/scala
+    $ sudo tar xvf scala-2.11.8.tgz -C /opt/scala/
 
 
 .. _installationSpark:
@@ -153,13 +83,13 @@ Les versions Spark 1.3 à 1.5 utilisent Scala 10. Pour l'installer, dans une fen
 Installation de la dernière version de Spark
 ============================================
 
-Lancer un navigateur web dans linux Mint. A partir de `http://spark.apache.org/downloads.html <http://spark.apache.org/downloads.html>`_, choisir la version souhaitée (1.5.2), choisir *Pre-built for Hadoop 2.6 and later*, cliquer ensuite sur ``spark-...tgz`` (``spark-1.5.2.tgz``) et laisser le fichier s'enregistrer dans le répertoire ``Téléchargements``. Ensuite, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+Lancer un navigateur web dans linux Ubuntu. A partir de `http://spark.apache.org/downloads.html <http://spark.apache.org/downloads.html>`_, choisir la version souhaitée (1.6.1), choisir *Pre-built for Hadoop 2.6 and later*, cliquer ensuite sur ``spark-...tgz`` (``spark-1.6.1.tgz``) et laisser le fichier s'enregistrer dans le répertoire ``Téléchargements``. Ensuite, dans une fenêtre terminal sur linux Ubuntu entrer les commandes qui suivent ``$`` :
 
    .. code-block:: bash
     
-    $ cd ~/Téléchargements
-    $ sudo mkdir /usr/lib/spark
-    $ sudo tar xvf spark-1.5.2-bin-hadoop2.6.tgz -C /usr/lib/spark
+    $ cd ~/pourSpark
+    $ sudo mkdir /opt/spark
+    $ sudo tar xvf spark-1.6.1-bin-hadoop2.6.tgz -C /opt/spark
 
 
 .. _configurationVerification:
