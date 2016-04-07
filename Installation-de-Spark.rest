@@ -4,7 +4,7 @@
 Installation de Spark
 #####################
 
-Ce document est une adaptation du document suivant <http://cedric.cnam.fr/vertigo/Cours/RCP216/installationSpark.html> adapté au TP réalisé au Cnam Liban Beyrouth
+Ce document est une adaptation du document suivant http://cedric.cnam.fr/vertigo/Cours/RCP216/installationSpark.html adapté au TP réalisé au Cnam Liban Beyrouth
 
 Pour la réalisation du projet RCP216, ainsi que pour travailler sur les travaux pratiques en dehors des séances organisées, il est nécessaire de disposer d'une installation de Spark sur votre ordinateur personnel. Spark peut être installé sur UNIX (Linux, Mac OS) et Windows. Il est aussi disponible dans Cloudera 5 (CDH5).
 
@@ -16,9 +16,9 @@ Ci-dessous nous avons brièvement décrit des procédures d'installation conseil
 
 Procédures d'installation conseillées :
 
-:ref:`installationWinBig` : installer VirtualBox et créer une machine virtuelle VM CDH5 (qui inclut Spark)
+.. :ref:`installationWinBig` : installer VirtualBox et créer une machine virtuelle VM CDH5 (qui inclut Spark)
 
-:ref:`installationWinSmall` : installer VirtualBox et créer une machine virtuelle linux avec java + scala + Spark
+.. :ref:`installationWinSmall` : installer VirtualBox et créer une machine virtuelle linux avec java + scala + Spark
 
 :ref:`installationLinux` : installation directe de Spark (avec java + scala) ubuntu, c'est celle que nous utiliserons par la suite pour nos TP au Cnam Liban Beyrouth.
 
@@ -49,7 +49,7 @@ Procédures d'installation conseillées :
 #. :ref:`configurationVerification`
 
 
-.. _installationLinux:
+_installationLinux:
 
 3. Linux
 ========
