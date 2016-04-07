@@ -33,7 +33,7 @@ Certaines librairies ayant été développées seulement en Scala, une applicati
 Lancement de l'interpréteur de commandes en Scala et opérations simples
 =======================================================================
 
-Vérifiez la présence du fichier ``LICENSE`` (LICENSE avec "S" car en anglais) et copiez-le dans un répertoire ``tpintro`` à créer (**attention**, ``[cloudera@quickstart ~]$`` est l'invite de commandes linux, il ne faut pas l'entrer au clavier) :
+Vérifiez la présence du fichier ``LICENSE`` (LICENSE avec "S" car en anglais) et copiez-le dans un répertoire ``tpintro`` à créer (**attention**, ``$`` est l'invite de commandes linux, il ne faut pas l'entrer au clavier) :
 
    .. code-block:: bash
     
