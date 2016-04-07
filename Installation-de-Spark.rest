@@ -83,7 +83,7 @@ Les versions Spark 1.3 à 1.6 utilisent Scala 10. Pour l'installer, dans une fen
 Installation de la dernière version de Spark
 ============================================
 
-Lancer un navigateur web dans linux Ubuntu. A partir de `http://spark.apache.org/downloads.html <http://spark.apache.org/downloads.html>`_, choisir la version souhaitée (1.6.1), choisir *Pre-built for Hadoop 2.6 and later*, cliquer ensuite sur ``spark-...tgz`` (``spark-1.6.1.tgz``) et laisser le fichier s'enregistrer dans le répertoire ``Téléchargements``. Ensuite, dans une fenêtre terminal sur linux Ubuntu entrer les commandes qui suivent ``$`` :
+Lancer un navigateur web dans linux Ubuntu. A partir de `http://spark.apache.org/downloads.html <http://spark.apache.org/downloads.html>`_, choisir la version souhaitée (1.6.1), choisir *Pre-built for Hadoop 2.6 and later*, cliquer ensuite sur ``spark-...tgz`` (``spark-1.6.1.tgz``) et laisser le fichier s'enregistrer dans le répertoire ``pourSpark``. Ensuite, dans une fenêtre terminal sur linux Ubuntu entrer les commandes qui suivent ``$`` :
 
    .. code-block:: bash
     
@@ -101,14 +101,14 @@ Il est nécessaire de donner les bonnes valeurs à des variables système et d'i
 
    .. code-block:: bash
     
-    export JAVA_HOME=/usr/lib/jvm/java-7-oracle
-    export SCALA_HOME=/usr/local/src/scala/scala-2.10.4
-    export SPARK_HOME=/usr/lib/spark/spark-1.5.2-bin-hadoop2.6
-    export PATH=$SCALA_HOME/bin:$JAVA_HOME/bin:$SPARK_HOME/bin:$PATH
+    export JAVA_HOME=/usr/lib/jvm/java-8-oracle
+    export SCALA_HOME=/opt/scala/scala-2.11.8
+    export SPARK_HOME=/opt/spark-1.6.1-bin-hadoop2.6
+    export PATH=$SCALA_HOME/bin:$SPARK_HOME/bin:$PATH
 
 Enregistrer cela sous la forme d'un fichier nommé ``.bashrc`` dans votre répertoire maison. Si le fichier ``.bashrc`` existe déjà, il est conseillé d'ajouter ces quatre lignes à la fin du fichier.
 
-Ensuite, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+Ensuite, dans une fenêtre terminal sur linux Ubuntu entrer les commandes qui suivent ``$`` :
 
    .. code-block:: bash
     
@@ -173,25 +173,25 @@ Pour installer Hadoop, plusieurs opérations sont nécessaires :
     
     $ wget http://apache.mirrors.ovh.net/ftp.apache.org/dist/hadoop/common/hadoop-2.6.2/hadoop-2.6.2.tar.gz
     # Hadoop est décompressé dans le répertoire /usr/local/hadoop-2.6.2
-    $ sudo tar zxvf ~/Téléchargements/hadoop-2.6.2.tar.gz -C /usr/local
+    $ sudo tar zxvf ~/pourSpark/hadoop-2.6.2.tar.gz -C /opt
 
 #. Modification des fichiers de configuration
 
    .. code-block:: bash
     
     ~/.bashrc
-    /usr/local/hadoop/etc/hadoop/hadoop-env.sh
-    /usr/local/hadoop/etc/hadoop/core-site.xml
-    /usr/local/hadoop/etc/hadoop/yarn-site.xml
-    /usr/local/hadoop/etc/hadoop/mapred-site.xml.template
-    /usr/local/hadoop/etc/hadoop/hdfs-site.xml
+    /opt/hadoop/etc/hadoop/hadoop-env.sh
+    /opt/hadoop/etc/hadoop/core-site.xml
+    /opt/hadoop/etc/hadoop/yarn-site.xml
+    /opt/hadoop/etc/hadoop/mapred-site.xml.template
+    /opt/hadoop/etc/hadoop/hdfs-site.xml
 
    Ouvrir ``~/.bashrc`` avec un éditeur de texte et ajouter à la fin :
 
    .. code-block:: bash
     
     #HADOOP VARIABLES START
-    export HADOOP_INSTALL=/usr/local/hadoop-2.6.2
+    export HADOOP_INSTALL=/opt/hadoop-2.6.2
     export PATH=$PATH:$HADOOP_INSTALL/bin
     export PATH=$PATH:$HADOOP_INSTALL/sbin
     export HADOOP_MAPRED_HOME=$HADOOP_INSTALL
@@ -212,11 +212,11 @@ Pour installer Hadoop, plusieurs opérations sont nécessaires :
 
    Les fichiers suivants devront être ouverts en tant que superuser pour pouvoir être modifiés. Il est possible d'utiliser pour cela l'éditeur ``nano`` : ``sudo nano nom-du-fichier``. La commande Ctrl-O écrit le contenu modifié, la commande Ctrl-X quitte ``nano``.
 
-   Ouvrir ``/usr/local/hadoop/etc/hadoop/hadoop-env.sh`` avec l'éditeur de texte, localiser la ligne ``export JAVA_HOME=${JAVA_HOME}`` et remplacer ``=${JAVA_HOME}`` par ``=/usr/lib/jvm/java-7-oracle`` (même contenu que la ligne correspondante dans votre ``~/.bashrc``).
+   Ouvrir ``/opt/hadoop/etc/hadoop/hadoop-env.sh`` avec l'éditeur de texte, localiser la ligne ``export JAVA_HOME=${JAVA_HOME}`` et remplacer ``=${JAVA_HOME}`` par ``=/usr/lib/jvm/java-7-oracle`` (même contenu que la ligne correspondante dans votre ``~/.bashrc``).
 
    Enregistrer et fermer le fichier.
 
-   Ouvrir ``/usr/local/hadoop/etc/hadoop/core-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+   Ouvrir ``/opt/hadoop/etc/hadoop/core-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
 
    .. code-block:: xml
     
@@ -227,7 +227,7 @@ Pour installer Hadoop, plusieurs opérations sont nécessaires :
 
    Enregistrer et fermer le fichier.
 
-   Ouvrir ``/usr/local/hadoop/etc/hadoop/yarn-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+   Ouvrir ``/opt/hadoop/etc/hadoop/yarn-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
 
    .. code-block:: xml
     
@@ -242,7 +242,7 @@ Pour installer Hadoop, plusieurs opérations sont nécessaires :
 
    Enregistrer et fermer le fichier.
 
-   Ouvrir ``/usr/local/hadoop/etc/hadoop/mapred-site.xml.template`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+   Ouvrir ``/opt/hadoop/etc/hadoop/mapred-site.xml.template`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
 
    .. code-block:: xml
     
@@ -253,7 +253,7 @@ Pour installer Hadoop, plusieurs opérations sont nécessaires :
 
    Enregistrer et fermer le fichier.
 
-   Ouvrir ``/usr/local/hadoop/etc/hadoop/hdfs-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+   Ouvrir ``/opt/hadoop/etc/hadoop/hdfs-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
 
    .. code-block:: xml
     
