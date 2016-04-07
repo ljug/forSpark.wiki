@@ -16,7 +16,7 @@ Les exemples ci-dessous reprennent, en partie, ceux des documentations en ligne.
 Spark : concepts de base avec exemples
 ***************************************
 
-Dans la salle de travaux pratiques, lors du démarrage de l'ordinateur, choisissez la configuration ``Info-cloudera...``. CDH5 (Cloudera) est déjà installé et inclut Spark. Dans la suite, certaines commandes système sont spécifiques à cette configuration. Si vous installez Spark d'une autre façon, il vous faudra adapter les commandes système.
+Nous supposons par la suite que vous avez déjà installé spark et scala sur vos ordinateur personel et que vous pouvez accéder au serveur de partage m.cofares.net. Dans la suite, certaines commandes système sont spécifiques à cette configuration. Si vous installez Spark d'une autre façon, il vous faudra adapter les commandes système.
 
 .. Dans la salle de travaux pratiques, lors du démarrage de l'ordinateur, choisissez la configuration ``opensuze``. Ouvrez une session avec le nom d'utilisateur ``licencep`` et le mot de passe ``7002n*``. Dans le menu KDE (en haut à droite) choisissez ``Applications_pedagogiques``, sous-menu ``Machines virtuelles``, sous-menu ``SPARK`` et enfin ``create-sparkmaster``. Cela permet de lancer une machine virtuelle linux (CentOS) dans laquelle fonctionnera le programme *driver* de Spark. Attendez que le défilement s'arrête (env. 2 minutes) dans le terminal qui s'est ouvert.
 .. et appuyez sur la touche ``Entrée``. Dans ce terminal, ouvrez une session avec le nom d'utilisateur ``root`` et le mot de passe ``cloudera``.
