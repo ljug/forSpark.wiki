@@ -21,7 +21,7 @@ Nous supposons par la suite que vous avez déjà installé spark et scala sur vo
 .. Dans la salle de travaux pratiques, lors du démarrage de l'ordinateur, choisissez la configuration ``opensuze``. Ouvrez une session avec le nom d'utilisateur ``licencep`` et le mot de passe ``7002n*``. Dans le menu KDE (en haut à droite) choisissez ``Applications_pedagogiques``, sous-menu ``Machines virtuelles``, sous-menu ``SPARK`` et enfin ``create-sparkmaster``. Cela permet de lancer une machine virtuelle linux (CentOS) dans laquelle fonctionnera le programme *driver* de Spark. Attendez que le défilement s'arrête (env. 2 minutes) dans le terminal qui s'est ouvert.
 .. et appuyez sur la touche ``Entrée``. Dans ce terminal, ouvrez une session avec le nom d'utilisateur ``root`` et le mot de passe ``cloudera``.
 
-Pour réaliser le projet, il sera nécessaire d'installer Spark sur un ordinateur auquel vous avez accès en permanence. Suivez ces instructions d'\ `installation de Spark <http://cedric.cnam.fr/vertigo/Cours/RCP216/installationSpark.html>`_ et signalez les éventuelles difficultés rencontrées (après avoir quand même cherché vous mêmes des solutions sur le web).
+Pour réaliser le projet, il sera nécessaire d'installer Spark sur un ordinateur auquel vous avez accès en permanence. Suivez ces instructions d'\ `installation de Spark <https://github.com/ljug/forSpark/wiki/Installation-de-Spark>`_ et signalez les éventuelles difficultés rencontrées (après avoir quand même cherché vous mêmes des solutions sur le web).
 
 Il est possible d'utiliser Spark à partir des langages Java, Scala ou Python
   * à travers une interface en ligne de commandes (en Scala ou Python), pratique aussi bien pour des tests interactifs que pour l'étape de mise au point d'une nouvelle application,
@@ -37,11 +37,11 @@ Vérifiez la présence du fichier ``LICENSE`` (LICENSE avec "S" car en anglais) 
 
    .. code-block:: bash
     
-    [cloudera@quickstart ~]$ ls /usr/lib/spark/LICENSE
-    [cloudera@quickstart ~]$ mkdir tpintro
-    [cloudera@quickstart ~]$ cd tpintro
-    [cloudera@quickstart tpintro]$ cp /usr/lib/spark/LICENSE .
-    [cloudera@quickstart tpintro]$ export PATH="$PATH:/usr/lib/spark/bin"
+    $ ls /opt/spark/LICENSE
+    $ mkdir tpintro
+    $ cd tpintro
+    $ cp /opt/spark/LICENSE .
+    $ export PATH="$PATH:/opt/spark/bin"
 
 Lancez ensuite dans cette fenêtre l'interpréteur de commandes ``spark-shell`` en entrant
 
