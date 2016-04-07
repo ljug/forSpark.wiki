@@ -1,0 +1,377 @@
+.. _chap-installationSpark:
+
+#####################
+Installation de Spark
+#####################
+
+Ce document est une adaptation du document suivant <http://cedric.cnam.fr/vertigo/Cours/RCP216/installationSpark.html> adapté au TP réalisé au Cnam Liban Beyrouth
+
+Pour la réalisation du projet RCP216, ainsi que pour travailler sur les travaux pratiques en dehors des séances organisées, il est nécessaire de disposer d'une installation de Spark sur votre ordinateur personnel. Spark peut être installé sur UNIX (Linux, Mac OS) et Windows. Il est aussi disponible dans Cloudera 5 (CDH5).
+
+CDH5 arrive avec Hadoop/HDFS et de nombreux autres outils que Spark (Hive, Pig, Mahout, etc.), mais la version de Spark qui y est présente est 1.3.0. Aussi, CDH5 utilise 4 Go de RAM, votre ordinateur doit donc en avoir plus pour que Windows continue à fonctionner.
+
+Installé **sans** CDH5, Spark sera moins exigeant pour les ressources de votre ordinateur. Aussi, il vous sera possible d'utiliser une version plus récente, comme 1.5.x, qui permet entre autres de se servir de SparkR. Pour le moment, l'installation de Hadoop/HDFS n'est pas encouragée (car plus complexe que celle de Spark) mais Hadoop n'est pas indispensable pour (re)faire les travaux pratiques ou réaliser les projets sur des volumes de données limités (ne nécessitant pas un stockage HDFS des données, ni la distribution des calculs sur plusieurs nœuds).
+
+Ci-dessous nous avons brièvement décrit des procédures d'installation conseillées pour différents systèmes d'exploitation. D'autres possibilités existent (par exemple, installation directe de Spark sur Windows 7 ou 8, ou sur MacOS, ou de CDH5 sur MacOS), la liste ci-dessous n'est pas exhaustive. Notez aussi que lors de l'installation vous pourrez rencontrer des difficultés spécifiques que nous n'avons pas rencontrées ; il sera nécessaire alors de chercher sur Internet des solutions à ces difficultés (divers forums abordent ce sujet). Nous ne disposons pas des ressources nécessaires pour vous assister individuellement dans l'installation.
+
+Procédures d'installation conseillées :
+
+:ref:`installationWinBig` : installer VirtualBox et créer une machine virtuelle VM CDH5 (qui inclut Spark)
+
+:ref:`installationWinSmall` : installer VirtualBox et créer une machine virtuelle linux avec java + scala + Spark
+
+:ref:`installationLinux` : installation directe de Spark (avec java + scala) ubuntu, c'est celle que nous utiliserons par la suite pour nos TP au Cnam Liban Beyrouth.
+
+.. :ref:`installationMacOS` : installation directe de Spark (avec java + scala)
+
+
+.. _installationWinBig:
+
+1. Windows (XP, 7, 8, 8.1, 10), > 4 Go RAM
+===========================================
+
+#. :ref:`installationVirtualBox`
+#. :ref:`installationCDH5`
+#. Lancement du gestionnaire de machines VirtualBox, démarrage de la machine virtuelle `cloudera-quickstart-vm-...`, ouverture d'une fenêtre terminal et vérification en lançant ``spark-shell``.
+
+
+.. _installationWinSmall:
+
+2. Windows (XP, 7, 8, 8.1, 10), < 4 Go RAM
+==========================================
+
+#. :ref:`installationVirtualBox`
+#. :ref:`installationLinuxMint`
+#. :ref:`installationJava`
+#. :ref:`installationScala`
+#. [:ref:`installationHadoop`] - plus complexe, pas indispensable
+#. :ref:`installationSpark`
+#. :ref:`configurationVerification`
+
+
+.. _installationLinux:
+
+3. Linux
+========
+
+#. :ref:`installationJava`
+#. :ref:`installationScala`
+#. [:ref:`installationHadoop`] - plus complexe, pas indispensable
+#. :ref:`installationSpark`
+#. :ref:`configurationVerification`
+
+
+.. .. _installationMacOS:
+.. 
+.. 4. MacOS (basé sur UNIX)
+.. ========================
+.. 
+.. #. :ref:`installationJava`
+.. #. :ref:`installationScala`
+.. #. [:ref:`installationHadoop`] - plus complexe, pas indispensable
+.. #. :ref:`installationSpark`
+.. #. :ref:`configurationVerification`
+.. 
+.. Noter qu'il est également possible d'installer VirtualBox sur MacOS et ensuite une machine virtuelle CDH5 pour VirtualBox.
+
+
+--------------------------------------------------------------------------------------------------------------------------
+
+.. _installationVirtualBox:
+
+Installation de VirtualBox sur Windows
+======================================
+
+Examiner les exigences de VirtualBox, notamment pour ce qui concerne l'unité centrale, la quantité de mémoire vive nécessaire et le système d'exploitation hôte accepté, sur `https://www.virtualbox.org/wiki/End-user_documentation <https://www.virtualbox.org/wiki/End-user_documentation>`_.
+
+Télécharger VirtualBox à partir de `https://www.virtualbox.org/wiki/Downloads <https://www.virtualbox.org/wiki/Downloads>`_, en choisissant la version la plus récente pour Windows (VirtualBox 5.0.10 for Windows hosts). Laisser s'enregistrer le fichier (``VirtualBox-5.0.10-104061-Win.exe``) dans le répertoire Windows Téléchargements.
+
+Exécution du fichier téléchargé (``VirtualBox-5.0.10-104061-Win.exe``). Garder un raccourci vers (le gestionnaire de machines) VirtualBox sur le bureau Windows.
+
+
+.. _installationCDH5:
+
+Installation de la machine virtuelle CDH5 QuickStart VM pour VirtualBox
+=======================================================================
+
+A partir de `http://www.cloudera.com/content/www/en-us/documentation/enterprise/latest/topics/cloudera_quickstart_vm.html <http://www.cloudera.com/content/www/en-us/documentation/enterprise/latest/topics/cloudera_quickstart_vm.html>`_, télécharger la dernière version en suivant le lien **Cloudera QuickStart VM Download**. Choisir une version pour VirtualBox. On vous demandera de remplir un formulaire avant de vous donner accès au téléchargement. Laisser s'enregistrer le fichier dans le répertoire Windows Téléchargements.
+
+Décompresser le fichier téléchargé, le résultat sera un fichier avec la terminaison ``.vmdk``.
+
+Lancer VirtualBox, créer une nouvelle machine virtuelle (bouton **Nouvelle**), choisir une quantité de mémoire d'au minimum 4 Go mais inférieure à la mémoire physiquement disponible sur votre ordinateur. Dans la fenêtre **Disque dur**, cocher *Utiliser un fichier de disque dur virtuel existant* et choisir dans le menu déroulant ``cloudera-...-.vmdk``. Finaliser la création de la machine virtuelle. Dans **Configuration**, choisir au moins 80 Mo de mémoire vidéo (volet **Affichage**), choisir 1 ou plusieurs CPU en fonction du nombre de cœurs disponibles sur votre ordinateur (volet **Système**, onglet *Processeur*), choisir *Presse-papier partagé : Bidirectionnel* (volet **Général**, onglet *Avancé*).
+
+
+.. _installationLinuxMint:
+
+Installation de Linux Mint
+==========================
+
+Nous avons choisi Linux Mint car il s'installe très facilement et arrive déjà bien équipé. Vous pouvez bien entendu installer une autre distribution linux si vous la préférez.
+
+Télécharger d'abord linux Mint à partir de `http://www.linuxmint.com/download.php <http://www.linuxmint.com/download.php>`_, choisir ``Cinnamon  64-bit`` ou ``KDE  64-bit`` suivant le type d'interface que vous préférez (par défaut, ``Cinnamon``). Laisser s'enregistrer le fichier (``linuxmint-17.2-cinnamon-64bit.iso``) dans le répertoire Windows Téléchargements.
+
+Lancer VirtualBox, créer une nouvelle machine virtuelle (bouton **Nouvelle**) de type *Linux*, *Other linux (64 bit)*, choisir une quantité de mémoire d'au minimum 512 Mo (de préférence 1 Go) mais inférieure à la mémoire physiquement disponible sur votre ordinateur. Dans la fenêtre **Disque dur**, cocher *Créer un disque dur virtuel maintenant*, dans la fenêtre **Type de fichier de disque dur** laisser coché *VDI*, dans la fenêtre **Stockage sur disque dur physique** laisser coché *Dynamiquement alloué*, dans la fenêtre **Emplacement du fichier et taille** laisser l'emplacement par défaut et choisir une taille d'au moins 16 Go, finaliser la création de la machine virtuelle.
+
+Ensuite, dans VirtualBox, choisir la machine virtuelle nouvellement créée et cliquer sur le bouton **Configuration**, choisir au moins 80 Mo de mémoire vidéo (volet **Affichage**), choisir 1 ou plusieurs CPU en fonction du nombre de cœurs disponibles sur votre ordinateur (volet **Système**, onglet *Processeur*), choisir *Presse-papier partagé : Bidirectionnel* (volet **Général**, onglet *Avancé*).
+
+Dans VirtualBox, choisir la machine virtuelle nouvellement créée et cliquer sur le bouton **Démarrer**. Choisir comme *fichier de disque optique virtuel* le fichier ``linuxmint...iso`` téléchargé et cliquer sur le bouton *Démarrer*. Cliquer ensuite sur l'icône d'installation qui a l'aspect d'un CD (*Install Linux Mint*). Lors de l'installation, bien choisir la langue (Français) et le fuseau horaire.
+
+
+.. _installationJava:
+
+Installation de la dernière version de Java
+===========================================
+
+Il est probable qu'un *java runtime environment* récent soit déjà disponible, mais pas nécessairement la dernière version du *java development kit*, qui est nécessaire. Pour l'installer, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+
+   .. code-block:: bash
+    
+    $ sudo apt-add-repository ppa:webupd8team/java
+    $ sudo apt-get update
+    $ sudo apt-get install oracle-java7-installer
+
+D'autres distributions linux possèdent d'autres outils de gestion d'installation : ``yum`` (Red Hat, Fedora, CentOS, ...), ``yast`` (OpenSuze), etc., avec leurs propres options, ou un utilitaire avec une interface graphique. Vous devrez vous en servir si vous avez préféré une autre distribution à linux Mint.
+
+
+.. _installationScala:
+
+Installation de la bonne version de Scala
+=========================================
+
+Les versions Spark 1.3 à 1.5 utilisent Scala 10. Pour l'installer, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+
+   .. code-block:: bash
+    
+    $ cd ~/Téléchargements
+    $ wget http://www.scala-lang.org/files/archive/scala-2.10.4.tgz
+    $ sudo mkdir /usr/local/src/scala
+    $ sudo tar xvf scala-2.10.4.tgz -C /usr/local/src/scala/
+
+
+.. _installationSpark:
+
+Installation de la dernière version de Spark
+============================================
+
+Lancer un navigateur web dans linux Mint. A partir de `http://spark.apache.org/downloads.html <http://spark.apache.org/downloads.html>`_, choisir la version souhaitée (1.5.2), choisir *Pre-built for Hadoop 2.6 and later*, cliquer ensuite sur ``spark-...tgz`` (``spark-1.5.2.tgz``) et laisser le fichier s'enregistrer dans le répertoire ``Téléchargements``. Ensuite, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+
+   .. code-block:: bash
+    
+    $ cd ~/Téléchargements
+    $ sudo mkdir /usr/lib/spark
+    $ sudo tar xvf spark-1.5.2-bin-hadoop2.6.tgz -C /usr/lib/spark
+
+
+.. _configurationVerification:
+
+Configuration et vérification
+=============================
+
+Il est nécessaire de donner les bonnes valeurs à des variables système et d'inclure les nouveaux répertoires dans le ``PATH`` afin de faciliter l'utilisation de Spark. Pour cela, lancer un éditeur de texte et copier dans sa fenêtre d'édition :
+
+   .. code-block:: bash
+    
+    export JAVA_HOME=/usr/lib/jvm/java-7-oracle
+    export SCALA_HOME=/usr/local/src/scala/scala-2.10.4
+    export SPARK_HOME=/usr/lib/spark/spark-1.5.2-bin-hadoop2.6
+    export PATH=$SCALA_HOME/bin:$JAVA_HOME/bin:$SPARK_HOME/bin:$PATH
+
+Enregistrer cela sous la forme d'un fichier nommé ``.bashrc`` dans votre répertoire maison. Si le fichier ``.bashrc`` existe déjà, il est conseillé d'ajouter ces quatre lignes à la fin du fichier.
+
+Ensuite, dans une fenêtre terminal sur linux Mint entrer les commandes qui suivent ``$`` :
+
+   .. code-block:: bash
+    
+    $ source ~/.bashrc
+
+    # vérifier la version de java
+    $ java -version
+    # vous devriez obtenir la réponse
+    java version "1.7.0_72"_ Java(TM) SE Runtime Environment (build 1.7.0_72-b14)_ Java
+    HotSpot(TM) 64-Bit Server VM (build 24.72-b04, mixed mode)
+
+    # vérifier la version de scala
+    $ scala -version
+    # vous devriez obtenir la réponse
+    Scala code runner version 2.10.4 -- Copyright 2002-2013, LAMP/EPFL
+
+    # vérifier le fonctionnement de Spark
+    $ spark-shell
+    # vous devriez obtenir la réponse
+    spark-shell> ...
+    # avec un certain nombre de'avertissements (WARNINGS) sans gravité
+
+
+.. _installationHadoop:
+
+Installation de Hadoop 2.6
+==========================
+
+Hadoop n'est pas indispensable au bon déroulement des séances de travaux pratiques ou à la réalisation de projets sur des volumes de données réduits. Sans Hadoop, lors du lancement de ``spark-shell`` on obtient un avertissement spécifique, sans gravité.
+
+Pour installer Hadoop, plusieurs opérations sont nécessaires :
+
+#. Créer une nouvelle clé SSH et l'ajouter à la liste des clés existantes (afin de permettre à Hadoop de se servir de SSH sans demander interactivement un mot de passe) :
+
+   .. code-block:: bash
+    
+    $ cd
+    $ ssh-keygen -t rsa -P ''
+    # ne pas entrer de 'filename', appuyer seulement sur la touche ENTREE
+    $ cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+
+#. Installer le service SSH (sshd) :
+
+   .. code-block:: bash
+    
+    $ sudo apt-get update
+    $ sudo apt-get install openssh-server
+    # tester l'installation
+    $ ssh 127.0.0.1
+
+   Vous devriez obtenir, en réponse à la dernière commande,
+
+   .. code-block:: bash
+    
+    The authenticity of host '127.0.0.1 (127.0.0.1)' can't be established.
+    ECDSA key fingerprint is 33:4f:b1:16:2c:65:06:52:fc:86:4d:02:4e:39:d4:24.
+    Are you sure you want to continue connecting (yes/no)?
+
+#. Télécharger Hadoop (ici version 2.6.2) et décompresser les fichiers (si le site indiqué ne répond pas, choisir un autre miroir sur `http://www.apache.org/dyn/closer.cgi/hadoop/common <http://www.apache.org/dyn/closer.cgi/hadoop/common>`_) :
+
+   .. code-block:: bash
+    
+    $ wget http://apache.mirrors.ovh.net/ftp.apache.org/dist/hadoop/common/hadoop-2.6.2/hadoop-2.6.2.tar.gz
+    # Hadoop est décompressé dans le répertoire /usr/local/hadoop-2.6.2
+    $ sudo tar zxvf ~/Téléchargements/hadoop-2.6.2.tar.gz -C /usr/local
+
+#. Modification des fichiers de configuration
+
+   .. code-block:: bash
+    
+    ~/.bashrc
+    /usr/local/hadoop/etc/hadoop/hadoop-env.sh
+    /usr/local/hadoop/etc/hadoop/core-site.xml
+    /usr/local/hadoop/etc/hadoop/yarn-site.xml
+    /usr/local/hadoop/etc/hadoop/mapred-site.xml.template
+    /usr/local/hadoop/etc/hadoop/hdfs-site.xml
+
+   Ouvrir ``~/.bashrc`` avec un éditeur de texte et ajouter à la fin :
+
+   .. code-block:: bash
+    
+    #HADOOP VARIABLES START
+    export HADOOP_INSTALL=/usr/local/hadoop-2.6.2
+    export PATH=$PATH:$HADOOP_INSTALL/bin
+    export PATH=$PATH:$HADOOP_INSTALL/sbin
+    export HADOOP_MAPRED_HOME=$HADOOP_INSTALL
+    export HADOOP_COMMON_HOME=$HADOOP_INSTALL
+    export HADOOP_HDFS_HOME=$HADOOP_INSTALL
+    export YARN_HOME=$HADOOP_INSTALL
+    export HADOOP_COMMON_LIB_NATIVE_DIR=$HADOOP_INSTALL/lib/native
+    export HADOOP_OPTS="-Djava.library.path=$HADOOP_INSTALL/lib"
+    #HADOOP VARIABLES END
+
+   Enregistrer et fermer le fichier.
+
+   Ensuite, exécuter la commande suivante :
+
+   .. code-block:: bash
+    
+    $ source ~/.bashrc
+
+   Les fichiers suivants devront être ouverts en tant que superuser pour pouvoir être modifiés. Il est possible d'utiliser pour cela l'éditeur ``nano`` : ``sudo nano nom-du-fichier``. La commande Ctrl-O écrit le contenu modifié, la commande Ctrl-X quitte ``nano``.
+
+   Ouvrir ``/usr/local/hadoop/etc/hadoop/hadoop-env.sh`` avec l'éditeur de texte, localiser la ligne ``export JAVA_HOME=${JAVA_HOME}`` et remplacer ``=${JAVA_HOME}`` par ``=/usr/lib/jvm/java-7-oracle`` (même contenu que la ligne correspondante dans votre ``~/.bashrc``).
+
+   Enregistrer et fermer le fichier.
+
+   Ouvrir ``/usr/local/hadoop/etc/hadoop/core-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+
+   .. code-block:: xml
+    
+    <property>
+       <name>fs.default.name</name>
+       <value>hdfs://localhost:9000</value>
+    </property>
+
+   Enregistrer et fermer le fichier.
+
+   Ouvrir ``/usr/local/hadoop/etc/hadoop/yarn-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+
+   .. code-block:: xml
+    
+    <property>
+      <name>yarn.nodemanager.aux-services</name>
+      <value>mapreduce_shuffle</value>
+    </property>
+    <property>
+      <name>yarn.nodemanager.aux-services.mapreduce.shuffle.class</name>
+      <value>org.apache.hadoop.mapred.ShuffleHandler</value>
+    </property>
+
+   Enregistrer et fermer le fichier.
+
+   Ouvrir ``/usr/local/hadoop/etc/hadoop/mapred-site.xml.template`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+
+   .. code-block:: xml
+    
+    <property>
+      <name>mapreduce.framework.name</name>
+      <value>yarn</value>
+    </property>
+
+   Enregistrer et fermer le fichier.
+
+   Ouvrir ``/usr/local/hadoop/etc/hadoop/hdfs-site.xml`` avec l'éditeur de texte et inclure entre ``<configuration>`` et ``</configuration>`` :
+
+   .. code-block:: xml
+    
+    <property>
+      <name>dfs.replication</name>
+      <value>1</value>
+    </property>
+    <property>
+      <name>dfs.namenode.name.dir</name>
+      <value>file:/usr/local/hadoop_store/hdfs/namenode</value>
+    </property>
+    <property>
+      <name>dfs.datanode.data.dir</name>
+      <value>file:/usr/local/hadoop_store/hdfs/datanode</value>
+    </property>
+
+   Enregistrer et fermer le fichier.
+
+#. Créer des répertoires nécessaires, avec les bons droits d'accès. Vous devriez connaître déjà ``votre_login``. Pour connaître ``votre_groupe``, entrer ``ll ~/.`` dans une fenêtre terminal ; pour une majorité de fichiers vous verrez deux noms, le premier est ``votre_login`` et le second ``votre_groupe``.
+
+   .. code-block:: bash
+    
+    $ sudo mkdir -p /usr/local/hadoop_store/hdfs/namenode
+    $ sudo chown -R votre_login:votre_groupe /usr/local/hadoop_store/hdfs/namenode
+    $ sudo chmod -R 777 /usr/local/hadoop_store/hdfs/namenode
+    $ sudo mkdir /usr/local/hadoop_store/hdfs/datanode
+    $ sudo mkdir /usr/local/hadoop-2.6.2/logs
+    $ sudo chown -R votre_login:votre_groupe /usr/local/hadoop-2.6.2/logs
+    $ sudo chmod -R 777 /usr/local/hadoop-2.6.2/logs
+    
+#. Formatter le système de fichiers HDFS :
+
+   .. code-block:: bash
+    
+    $ hdfs namenode -format
+
+#. Démarrer Hadoop :
+
+   .. code-block:: bash
+    
+    # démarrer HDFS, répondre par 'yes' aux questions
+    $ start-dfs.sh
+    # démarrer YARN
+    $ start-yarn.sh
+
+   Pour arrêter Hadoop, il faut entrer :
+
+   .. code-block:: bash
+    
+    $ stop-yarn.sh
+    $ stop-dfs.sh
