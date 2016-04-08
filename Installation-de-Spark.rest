@@ -28,7 +28,7 @@ installation directe de Spark (avec java + scala) ubuntu, c'est celle que nous u
 #. :ref:`installationJava`
 #. :ref:`installationScala`
 #. [:ref:`installationHadoop`] - plus complexe, pas indispensable
-#. :ref:`installationSpark`
+#. installationLinuxUbuntu_
 #. :ref:`configurationVerification`
 
 
