@@ -16,20 +16,20 @@ Ci-dessous nous avons brièvement décrit des procédures d'installation conseil
 
 Procédures d'installation conseillées :
 
-installation directe de Spark (avec java + scala) ubuntu, c'est celle que nous utiliserons par la suite pour nos TP au Cnam Liban Beyrouth.
+installation directe de Spark (avec java + scala + option hadoop) ubuntu, c'est celle que nous utiliserons par la suite pour nos TP au Cnam Liban Beyrouth.
 
 .. :ref:`installationMacOS` : installation directe de Spark (avec java + scala)
 
 
 
-3. Linux
+Installation Linux Java,Scala et Spark
 ========
 
 #. `Installation de la dernière version de Java`_
-#. :ref:`installationScala`
+#. `Installation de la bonne version de Scala`_installationScala
 #. `Installation de Hadoop 2.6`_ - plus complexe, pas indispensable
 #. `Installation de Linux Ubuntu`_
-#. configurationVerification_
+#. `Configuration et vérification`_
 
 
 
