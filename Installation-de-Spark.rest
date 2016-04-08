@@ -25,11 +25,11 @@ installation directe de Spark (avec java + scala) ubuntu, c'est celle que nous u
 3. Linux
 ========
 
-#. installationJava_
+#. `Installation de la dernière version de Java`_
 #. :ref:`installationScala`
-#. [:ref:`installationHadoop`] - plus complexe, pas indispensable
-#. `Installation Linux Ubuntu`installationLinuxUbuntu_
-#. :ref:`configurationVerification`
+#. `Installation de Hadoop 2.6`_ - plus complexe, pas indispensable
+#. `Installation de Linux Ubuntu`_
+#. configurationVerification_
 
 
 
