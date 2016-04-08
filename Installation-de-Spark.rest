@@ -91,7 +91,6 @@ Lancer un navigateur web dans linux Ubuntu. A partir de `http://spark.apache.org
     $ sudo mkdir /opt/spark
     $ sudo tar xvf spark-1.6.1-bin-hadoop2.6.tgz -C /opt/spark
 
-
 .. _configurationVerification:
 
 Configuration et vérification
