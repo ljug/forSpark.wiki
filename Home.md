@@ -1,4 +1,4 @@
-Welcome to the forSpark wiki! Les TP RCP216 au Cnam Liban Beyrouth
+Ce Wiki correspond à l'adaptation des Traveaux pratiqus issues du cours au Cnam Paris [Ingénierie de la fouille et de la visualisation de données massives (RCP216)](http://cedric.cnam.fr/vertigo/Cours/RCP216/) réalisé par © Copyright 2015, Michel Crucianu, Pierre Cubaud, Raphaël Fournier-S'niehotta, Marin Ferecatu - Cnam.
 
 * [Install spark](Installation-de-Spark)
 * [Introduction à Spark et Scala](Tp1)
