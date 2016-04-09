@@ -7,7 +7,7 @@ Ce Wiki correspond à l'adaptation des Traveaux pratiqus issues du cours au Cnam
 * [Installation Java Oracle](InstallJavaOracle)
 * [Installation Scala](InstallScala)
 * [Option installation Python](InstallPython)
-* [Option installation cluster Spark \"standalone\"](InstallSparkStandalone)
+* [Option installation cluster Spark "standalone"](InstallSparkStandalone)
 
 #Les travaux pratiques adaptés
 
