@@ -1,0 +1,273 @@
+.. _chap-tpFouilleTexte:
+
+#################################################
+Travaux pratiques - Fouille de données textuelles
+#################################################
+ 
+Références externes utiles :
+
+  * `Documentation Spark <https://spark.apache.org/docs/latest/>`_
+  * `Documentation API Spark en Scala <https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.package>`_
+  * `Documentation langage Scala <http://docs.scala-lang.org>`_
+
+*************
+Introduction
+*************
+
+Dans ce TP nous apprendrons à explorer le contenu d'une base de textes d'assez grande taille, en utilisant l'analyse sémantique latente (LSA - *Latent Semantic Analysis*). Le but premier est d'explorer les données en déterminant quels sont les « concepts » (ou classes sémantiques) qui expliquent le mieux les données. Nous extrairons aussi les documents représentatifs et ferons des requêtes qui permettent de trouver les documents de la base qui mentionnent certains termes ou qui sont similaires à un document requête.
+
+LSA vise à mieux représenter un corpus de documents en explorant les relations entre les mots dans les documents. Le but est de « distiller » à partir du corpus un ensemble de « concepts » pertinents. Chaque concept saisit une direction de variation dans les données, qui souvent correspond à un sujet abordé dans le corpus. En grandes lignes, chaque concept est décrit par trois caractéristiques : la pertinence du concept pour chaque document du corpus, l'affinité par rapport aux autres termes du corpus et l'utilité du concept dans la description de la variance des données. En sélectionnant seulement les concepts les plus importants, LSA peut décrire les données avec une représentation approximative qui emploie moins de concepts, qui élimine du « bruit » et fusionne des sujets similaires.
+
+LSA découvre cette représentation en utilisant la décomposition en valeurs singulières (*Singular Value Decomposition*, SVD). SVD factorise la matrice TF-IDF (*Term Frequency - Inverse Document Frequency*) du corpus en trois matrices : une qui exprime l'importance des concepts par rapport aux autres documents, une qui exprime les concepts par rapport aux termes (mots) importants, et une troisième qui donne l'importance de chaque concept. La structure de ces matrices est telle qu'une approximation de rang plus faible de la matrice d'origine peut être obtenue par élimination des concepts les moins importants.
+
+Dans ce TP nous utiliserons une partie de la base de donnée Wikimedia (https://dumps.wikimedia.org). La base complète est d'env. 57 Go, pour des raisons de ressources disponibles nous travaillerons sur un échantillon de 200 Mo (approximativement 6000 pages).
+
+
+Création de l'environnement de travail
+======================================
+
+Exécutez les commandes suivantes pour créer environnement nécessaire. D'abord, créez les répertoires de travail :
+
+   .. code-block:: bash
+
+    [cloudera@quickstart ?]$ cd
+    [cloudera@quickstart ~]$ mkdir -p tptexte/data
+
+Ensuite récuperez les données :
+
+   .. code-block:: bash
+
+    [cloudera@quickstart ~]$ cd tptexte/data
+    [cloudera@quickstart data]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/enwiki.xml.bz2
+    [cloudera@quickstart data]$ bzip2 -d enwiki.xml.bz2
+    [cloudera@quickstart data]$ export PATH="$PATH:/usr/lib/spark/bin"
+    [cloudera@quickstart data]$ cd ..
+
+Il est nécessaire ensuite de construire un ``.jar`` qui inclut les librairies externes employées avec toutes leurs dépendences. Cela exige normalement d'installer et lancer l'outil Maven, et peut prendre jusqu'à 30 minutes. Afin de vous faire gagner ce temps, nous avons déjà préparé le ``.jar`` qui sera téléchargé. Pour cela, entrez les commandes suivantes dans une fenêtre terminal :
+
+   .. code-block:: bash
+
+    [cloudera@quickstart tptexte]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/topDocsForTerms.scala
+    [cloudera@quickstart tptexte]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/deps.zip
+    [cloudera@quickstart tptexte]$ unzip deps.zip
+    [cloudera@quickstart tptexte]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/lsa.jar 
+
+Si le ``.jar`` n'avait pas été déjà disponible, il aurait été nécessaire de le créer, en installant d'abord Maven et en l'exécutant ensuite. Les commandes qui auraient été nécessaires sont listées ci-dessous (**ne les exécutez pas** si vous avez récupéré déjà le ``jar``).
+
+   .. code-block:: bash
+
+    [cloudera@quickstart tptexte]$ cd deps
+    [cloudera@quickstart deps]$ sudo yum install maven
+    [cloudera@quickstart deps]$ mvn package
+    [cloudera@quickstart deps]$ cd ..
+
+On lance ``spark-shell`` dans ``/home/cloudera/tptexte``, avec un peu plus de mémoire à sa disposition (1Go) et en ajoutant le fichier ``.jar`` avec les bonnes librairies et dépendances dans le chemin d'accès de ``Spark`` :
+
+   .. code-block:: bash
+
+    [cloudera@quickstart tptexte]$ spark-shell --driver-memory 1g --jars lsa.jar
+
+Dans ``spark-shell`` on commence par importer les paquetages nécessaires :
+
+   .. code-block:: scala
+
+    scala> import com.cloudera.datascience.lsa._
+    scala> import com.cloudera.datascience.lsa.ParseWikipedia._
+    scala> import com.cloudera.datascience.lsa.RunLSA._
+    scala> import org.apache.spark.mllib.linalg._
+    scala> import org.apache.spark.mllib.linalg.distributed.RowMatrix
+    scala> import breeze.linalg.{DenseMatrix => BDenseMatrix, DenseVector => BDenseVector, SparseVector => BSparseVector}
+
+Le TP utilise le projet Cloud9 pour lire la base de données Wikimedia en format XML et extraire les parties qui nous intéressent : les titres et les corps de texte. Nous utilisons aussi le projet Stanford Core NLP pour effectuer les traitements linguistiques necessaires (segmentation, étiquetage, lemmatisation). 
+
+Par la suite, à chaque fois que vous rencontrez un appel de méthode préfixée par les objets ``ParseWikipedia`` et ``RunLSA`` vous devez regarder l'implémentation correspondante dans les sources en ``scala`` : fichiers ``ParseWikipedia.scala`` et ``RunLSA.scala`` du répertoire
+
+``/home/cloudera/tptexte/deps/lsa/src/main/scala/com/cloudera/datascience/lsa/``
+
+
+Chargement de la base de données
+================================
+
+Nous construisons un RDD à partir des données situées sur le systeme de fichiers local :
+
+   .. code-block:: scala
+    
+    scala> val wikixmlfile = "file:///home/cloudera/tptexte/data/enwiki.xml"
+    scala> val sampleSize = 0.3
+    scala> val xmlPages = ParseWikipedia.readFile(wikixmlfile, sc).sample(false, sampleSize, 11L)
+    scala> val plainText = xmlPages.filter(_ != null).flatMap(ParseWikipedia.wikiXmlToPlainText)
+
+Si vous voulez obtenir un échantillon différent à chaque fois que vous exécutez les commandes, enlevez le paramètre ``11L`` (``seed``). Inspectez les types de données des valeurs ``xmlPages`` et ``plainText``. Regardez le fichier source ``enwiki.xml`` et essayez de comprendre la chaîne de traitement (regardez aussi les sources en ``scala``, comme demandé précédemment).
+
+
+Lemmatisation
+=============
+
+Chaque élément de ``plainTexte`` est une chaîne de caractères (type ``string``) contenant une page Wikimedia. Pour chaque page il faut extraire le titre et le contenu, découper le texte en mots, mettre les mots dans leur forme canonique (lemmatisation) et ensuite éliminer les *stop words*. La forme canonique dépend du rôle morphologique et syntaxique du mot. Il faut donc aussi appliquer un étiqueteur grammatical (*tagger*) sur le texte du contenu. On réalise cette chaîne de traitement en nous servant des outils Java issus du projet Stanford NLP, comme suit :
+
+   .. code-block:: scala
+
+    scala> val stopWords = sc.broadcast(ParseWikipedia.loadStopWords("file:///home/cloudera/tptexte/deps/lsa/src/main/resources/stopwords.txt")).value
+    scala> val lemmatized = plainText.mapPartitions(iter => {
+               val pipeline = ParseWikipedia.createNLPPipeline();
+               iter.map{ case(title, contents) => (title, ParseWikipedia.plainTextToLemmas(contents, stopWords, pipeline))};
+           })
+    scala> val filtered = lemmatized.filter(_._2.size > 1)
+
+Quel est le rôle de la dernière commande ?
+
+
+Calcul de la matrice TF-IDF
+===========================
+
+Maintenant nous sommes prêts à calculer la matrice TF-IDF de la base de données. Pour chaque document nous obtiendrons le descripteur TF-IDF mais pour alléger les calculs nous garderons seulement un nombre de ``numTerms`` termes, les plus fréquents dans les documents.
+
+   .. code-block:: scala
+
+    scala> val numTerms = 1000 // nombre de termes à garder (les plus fréquents)
+    scala> val (termDocMatrix, termIds, docIds, idfs) = ParseWikipedia.termDocumentMatrix(filtered, stopWords, numTerms, sc)
+
+Quelle est l'expression exacte du TF-IDF calculé (regarder les sources en ``scala``) ?
+
+Nous utiliserons beaucoup cette matrice par la suite, nous la garderons donc en mémoire : 
+
+   .. code-block:: scala
+
+    scala> termDocMatrix.cache()
+	
+
+Calcul de LSA et inspection des résultats
+=========================================
+
+Maintenant nous appliquons une decomposition en valeurs singulières (SVD) de la matrice *M* des valeurs TF-IDF. MLlib contient une implémentation de SVD qui garde les *k* plus grandes valeurs singulières et qui produit trois matrices *U*, *S* et *V* telles que : *M* ~= *U* *S* *V*:sup:`T`. Si la matrice *M* est de taille *m* x *n* (*m* documents, *n* termes), alors :
+
+* *U* est une matrice *m* x *k* : ses colonnes forment une base orthonormale dans l'espace des documents. *U* définit une correspondance entre les documents et les concepts.
+* *S* est une matrice diagonale *k* x *k* : ses éléments (sur la diagonale) représentent l'importance de chaque concept extrait (son pouvoir à expliquer les données).
+* *V* est une matrice *n* x *k* : ses colonnes forment une base orthonormale dans l'espace des mots (termes). *V* définit une correspondance entre les mots/termes et les concepts.
+
+Un point dans l'espace des documents est un vecteur de dimension *m* (nombre de documents), chaque coordonnée représentant le poids attribué par le vecteur à ce document. De la même façon, un point dans l'espace des termes est un vecteur avec un poids sur chaque terme. 
+
+La décomposition est paramétrée par *k*, le nombre de concepts à garder. Si *k = n* alors la décomposition est exacte (on retrouve la matrice *M* sans pertes). Normalement *m<<n* et on reconstruit une approximation de la matrice d'origine optimale par rapport à la norme L2 (perte quadratique minimale).
+
+   .. code-block:: scala
+
+    scala> val mat = new RowMatrix(termDocMatrix)
+    scala> val k = 200 // nombre de valeurs singuliers à garder
+    scala> val svd = mat.computeSVD(k, computeU=true)
+
+En utilisant cette décompostion, nous pouvons afficher les concepts importants : 
+
+   .. code-block:: scala
+
+    scala> val topConceptTerms = RunLSA.topTermsInTopConcepts(svd, 10, 10, termIds)
+    scala> val topConceptDocs = RunLSA.topDocsInTopConcepts(svd, 10, 10, docIds)
+    scala> for ((terms, docs) <- topConceptTerms.zip(topConceptDocs)) {
+              println("Concept terms: " + terms.map(_._1).mkString(", "));
+              println("Concept docs: " + docs.map(_._1).mkString(", "));
+              println();
+           }
+
+Regardez l'implémentation des methodes ``RunLSA.topTermsInTopConcepts`` et ``RunLSA.topDocsInTopConcepts``.
+
+
+Recherches par rapport à un (groupe de) mot(s) ou à un document
+===============================================================
+
+La decomposition prédedente permet aussi de faire des recherches dans la base de données, en prennant comme requête un mot, un groupe de mots ou un document. 
+
+Trouver des termes similaires à un mot/terme
+--------------------------------------------
+
+Dans la matrice TF-IDF, un vecteur colonne correspond à un terme (mot), chaque composante de ce vecteur exprimant le poids TF-IDF par rapport au document correspondant. De ce fait, le cosinus entre deux vecteurs colonnes correspond à une similarité entre les deux mots, similarité induite par les fréquences d'apparition des mots et leurs cooccurrences dans les documents. Passer par la SVD à une matrice de rang réduit, comme expliqué plus haut, entraîne une perte d'information mais a aussi des avantages : prise en compte de la synonymie (par condensation des termes reliés) et, dans une certaine mesure, de la polysémie (en plaçant moins de poids sur les mots qui ont plusieurs sens), ainsi que l'élimination du « bruit ».
+
+Cependant, il n'est pas nécessaire de calculer complètement la matrice de rang réduit pour évaluer la similarité cosinus entre des termes. En effet, on peut démontrer que la similarité cosinus entre deux colonnes de la matrice de rang réduit est strictement égale à la similarité cosinus entre les colonnes correspondantes dans *S* *V*:sup:`T`.
+
+Considérons la tâche de trouver l'ensemble des termes les plus similaires à un terme particulier. Trouver la similarité cosinus entre un terme et tous les autres termes équivaut à normaliser chaque ligne de *V* à norme 1 et ensuite multiplier la ligne correspondant à ce terme par toutes les autres lignes de *V*. Chaque élément du vecteur résultant contiendra la similarité entre le terme requête et le terme correspondant.
+
+   .. code-block:: scala
+    
+    scala> val VS = RunLSA.multiplyByDiagonalMatrix(svd.V, svd.s)
+    scala> val normalizedVS = RunLSA.rowsNormalized(VS)
+    scala> var idTerms = collection.mutable.Map[String,Int]()
+    scala> for(pair <- termIds) idTerms(pair._2) = pair._1
+    
+    scala> RunLSA.printTopTermsForTerm(normalizedVS, "problem", idTerms, termIds)
+    scala> RunLSA.printTopTermsForTerm(normalizedVS, "mother", idTerms, termIds)
+    scala> RunLSA.printTopTermsForTerm(normalizedVS, "africa", idTerms, termIds)
+
+Trouver des documents similaires à un mot/terme
+-----------------------------------------------
+
+Calculer la similarité entre un terme et un document revient à choisir la ligne *u* correspondant au document dans la matrice *U*, la colonne *v* correspondant au terme dans la matrice *V*:sup:`T`, et ensuite calculer le produit *u S v*. Pour déterminer la similarité d'un terme à chacun des documents on calcule donc *U S v*. Dans l'autre sens, on peut déterminer les similarités entre un document *u* et tous les termes par le produit *u S V*.
+
+   .. code-block:: scala
+
+    scala> val US = RunLSA.multiplyByDiagonalMatrix(svd.U, svd.s)
+    scala> RunLSA.printTopDocsForTerm(US, svd.V, "problem", idTerms, docIds)
+    scala> RunLSA.printTopDocsForTerm(US, svd.V, "mother", idTerms, docIds)
+    scala> RunLSA.printTopDocsForTerm(US, svd.V, "africa", idTerms, docIds)
+
+Trouver des documents similaires à un autre document
+----------------------------------------------------
+
+La matrice *U* décrit chaque document en termes des *k* concepts trouvés par la SVD. Premièrement, on pondère chaque colonne de la matrice *U* par les valeurs singulières correspondantes (trouvées sur la diagonale de la matrice *S*). Ensuite, on normalise chaque ligne à une norme de 1 et on calcule la similarité entre deux documents comme le cosinus des deux lignes correspondantes de la matrice *U* normalisée.
+
+   .. code-block:: scala
+    
+    scala> val normalizedUS = RunLSA.rowsNormalized(US)
+    scala> var idDocs = collection.mutable.Map[String,Long]()
+    scala> for(pair <- docIds) idDocs(pair._2) = pair._1
+    scala> RunLSA.printTopDocsForDoc(normalizedUS, "P versus NP problem", idDocs, docIds)
+    scala> RunLSA.printTopDocsForDoc(normalizedUS, "Commonwealth", idDocs, docIds)
+    scala> RunLSA.printTopDocsForDoc(normalizedUS, "DNA ligase", idDocs, docIds)
+
+Trouver des documents similaires à un groupe de plusieurs mots
+--------------------------------------------------------------
+
+Trouver des documents pertinents à un seul terme consiste à choisir la ligne correspondant à ce terme dans la matrice *V*. Cela revient à multiplier *V* par un vecteur "terme" avec une entrée non nulle unique. Pour passer à plusieurs termes, on multiplie *V* par un vecteur "terme" avec des entrées non nulles pour les termes impliqués dans la requête. Afin de garder le même système de pondération que pour la matrice TF-IDF originale, on considère le poids de chaque terme de la requête égal à son IDF. Ce type de requête équivaut à l'ajout d'un nouveau document au corpus, document qui contient les termes de la requête, et ensuite chercher les documents les plus proches par la méthode précédente (voir la similarité document/document).
+
+   .. code-block:: scala
+
+    scala> :load topDocsForTerms.scala
+    scala> printTopDocsForTerms(Seq("birth", "control"))
+    scala> printTopDocsForTerms(Seq("kingdom", "island"))
+
+Regardez l'implementation des methodes utilisées de l'objet ``RunLSA`` et essayez de suivre leur fonctionnemment à partir des explications précédentes.
+
+
+Questions
+=========
+
+.. admonition:: Question :
+
+   Ecrivez un programme ``tp.scala`` qui regroupe toutes les commandes (sauf la lecture du fichier). Chargez ce fichier avec la commande ``:load tp.scala`` pour faire varier le paramètre *k* : 100, 400.
+
+.. ifconfig:: tpscala in ('public')
+
+   .. admonition:: Correction :
+
+	Pour *k=400* les concepts trouvés semblent plus consistants que pour une plus petite valeur. Cependant, choisir une valeur de *k* trop grande n'est pas indiqué car cela revient à rechercher un nombre trop élevé de concepts (*topics*) dans le corpus, ce qui conduit à la division du corpus en trop de parties de pertinence discutable. La bonne valeur de *k* est à obtenir par expérimentation/investigation du corpus.
+
+
+.. admonition:: Question :
+
+   Faites varier ``numTerms`` : 500, 2000.
+   
+   Optionnel : faites varier ``sampleSize`` : 0.5, 0.6 (attention, les calculs peuvent prendre beaucoup plus de temps).
+   
+   Que constatez-vous ? Expliquez.
+
+.. ifconfig:: tpscala in ('public')
+
+   .. admonition:: Correction :
+
+        Prendre plus de termes permets de mieux représenter les documents, mais à partir d'un certain nombre de termes les "faux mots" (par ex. fautes d'ortographe) et les usages inhabituels introduisent du bruit dans la représentation du contenu. Concernant ``sampleSize``, des résultats obtenus sur un échantillon plus grand sont plus pertinents que ceux obtenus sur un échantillon plus petit mais les calculs sont plus coûteux.
+
+
+Bibliographie
+=============
+
+Karau, H., A. Konwinski, P. Wendell et M. Zaharia, *Learning Spark*, O'Reilly, 2015.
+
+Ryza, S., U. Laserson, S. Owen and J. Wills, *Advanced Analytics with Spark*, O'Reilly, 2010.
+ 
