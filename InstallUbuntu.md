@@ -31,4 +31,10 @@ Pour une utilisation tranquille d'Ubuntu 15.10, nous vous conseillons d'avoir un
 
 Insérez la clef USB d'Ubuntu, vérifier que le BIOS est cappable de démarrer sur une c;ed USB. Redémarrez votre ordinateur. Si le BIOS est configuré correctement pour booter en premier sur la clef USB - c'est généralement le cas -, vous devriez voir apparaître un écran d'accueil violet le temps que l'installeur se charge.
 
-Suivre ensuite les étapes comme vue pendant le TP. pour ceux qui étaient absent suivre ce guide très complet https://help.ubuntu.com/community/Installation/FromUSBStick ou http://www.everydaylinuxuser.com/2015/11/how-to-create-ubuntu-1510-usb-drive.html
+Suivre ensuite les étapes comme vue pendant le TP. 
+
+pour ceux qui étaient absent suivre ce guide très complet 
+
+* https://help.ubuntu.com/community/Installation/FromUSBStick 
+* http://www.everydaylinuxuser.com/2015/11/how-to-create-ubuntu-1510-usb-drive.html
+* http://www.tecmint.com/ubuntu-15-04-installation-on-uefi-firmware/
