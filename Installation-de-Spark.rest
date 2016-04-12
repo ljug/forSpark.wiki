@@ -262,7 +262,7 @@ Pour installer Hadoop, plusieurs opérations sont nécessaires :
     </property>
     <property>
       <name>dfs.namenode.name.dir</name>
-      <value>file:/usr/local/hadoop_store/hdfs/namenode</value>
+      <value>file:/opt/hadoop_store/hdfs/namenode</value>
     </property>
     <property>
       <name>dfs.datanode.data.dir</name>
@@ -275,13 +275,13 @@ Pour installer Hadoop, plusieurs opérations sont nécessaires :
 
    .. code-block:: bash
     
-    $ sudo mkdir -p /usr/local/hadoop_store/hdfs/namenode
-    $ sudo chown -R votre_login:votre_groupe /usr/local/hadoop_store/hdfs/namenode
+    $ sudo mkdir -p /opt/hadoop_store/hdfs/namenode
+    $ sudo chown -R votre_login:votre_groupe /opt/hadoop_store/hdfs/namenode
     $ sudo chmod -R 777 /usr/local/hadoop_store/hdfs/namenode
     $ sudo mkdir /usr/local/hadoop_store/hdfs/datanode
     $ sudo mkdir /usr/local/hadoop-2.6.2/logs
-    $ sudo chown -R votre_login:votre_groupe /usr/local/hadoop-2.6.2/logs
-    $ sudo chmod -R 777 /usr/local/hadoop-2.6.2/logs
+    $ sudo chown -R votre_login:votre_groupe /opt/hadoop-2.6.2/logs
+    $ sudo chmod -R 777 /opt/hadoop-2.6.2/logs
     
 #. Formatter le système de fichiers HDFS :
 
