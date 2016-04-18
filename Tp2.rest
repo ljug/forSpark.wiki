@@ -320,12 +320,7 @@ Il faut indiquer les versions de Scala et de Spark qui sont installées sur votr
 
 Si SBT n'est pas présent sur votre système, il est nécessaire de l'installer (voir `http://www.scala-sbt.org/0.13/tutorial/index.html <http://www.scala-sbt.org/0.13/tutorial/index.html>`_). Dans le cadre des TP, pour l'installer entrez les commandes suivantes dans une fenêtre terminal :
 
-   .. code-block:: bash
-
-    [cloudera@quickstart tpnum]$ curl https://bintray.com/sbt/rpm/rpm | tee /etc/yum.repos.d/bintray-sbt-rpm.repo
-    [cloudera@quickstart tpnum]$ sudo yum install sbt
-
-Il est maintenant possible de créer avec SBT le ``.jar`` contenant le programme. Dans une fenêtre terminal (shell), entrez les commandes suivantes :
+ https://github.com/ljug/forSpark/wiki/Install-SBT
 
    .. code-block:: bash
 
