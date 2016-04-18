@@ -28,6 +28,7 @@ Un vecteur local a des indices de type ``Int`` dont la valeur commence à 0 et d
 
     [cloudera@quickstart ~]$ mkdir tpnum
     [cloudera@quickstart ~]$ cd tpnum
+    xyz
 ..  [cloudera@quickstart tpnum]$ export PATH="$PATH:/usr/lib/spark/bin"
     
     .. code-block:: bash
