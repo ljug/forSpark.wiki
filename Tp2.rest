@@ -33,6 +33,7 @@ Un vecteur local a des indices de type ``Int`` dont la valeur commence à 0 et d
 lancer la commande
 
    .. code-block:: bash    
+
     [cloudera@quickstart tpnum]$ spark-shell
 
 Si vous avez des problèmes à lancer spark-shell vérifier votre $PATH et assurez-vous qu'il contienne le repertoire bin du spark que vous avez installé précédament. 
