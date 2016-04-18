@@ -30,10 +30,12 @@ Un vecteur local a des indices de type ``Int`` dont la valeur commence à 0 et d
     [cloudera@quickstart ~]$ cd tpnum
 ..  [cloudera@quickstart tpnum]$ export PATH="$PATH:/usr/lib/spark/bin"
 
+lancer la commande
    .. code-block:: bash    
     [cloudera@quickstart tpnum]$ spark-shell
 
-Si vous avez des problème a lancer spark-shell vérifier votre $PATH et assurer vous qu'il contienne le réprtire bin du spark que vous avez installé précédament. 
+Si vous avez des problèmes à lancer spark-shell vérifier votre $PATH et assurez-vous qu'il contienne le repertoire bin du spark que vous avez installé précédament. 
+
 Ensuite, dans l'interpréteur spark,
 
    .. code-block:: scala
