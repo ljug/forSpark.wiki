@@ -28,11 +28,9 @@ Un vecteur local a des indices de type ``Int`` dont la valeur commence à 0 et d
 
     [cloudera@quickstart ~]$ mkdir tpnum
     [cloudera@quickstart ~]$ cd tpnum
-    xyz
 ..  [cloudera@quickstart tpnum]$ export PATH="$PATH:/usr/lib/spark/bin"
-    
-pourquoi pas 
 
+   .. code-block:: bash    
     [cloudera@quickstart tpnum]$ spark-shell
 
 Si vous avez des problème a lancer spark-shell vérifier votre $PATH et assurer vous qu'il contienne le réprtire bin du spark que vous avez installé précédament. 
