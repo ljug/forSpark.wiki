@@ -40,7 +40,7 @@ et ensuite, dans l'interpréteur de commandes Spark :
     scala> import org.apache.spark.mllib.linalg.Vectors
     scala> import org.apache.spark.rdd.RDD
 
-    scala> val spambase = sc.textFile("file:///home/cloudera/tpacp/data/spambase.data")
+    scala> val spambase = sc.textFile("data/spambase.data")
     scala> val lignes = spambase.map(l => l.split(",").map(_.toDouble)).map(l => 
                         (l.last, Vectors.dense(l.take(57)))).cache()
     scala> lignes.count()        // pour vérifier la création de ce RDD de 4601 lignes
