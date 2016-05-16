@@ -176,18 +176,13 @@ L'ACP centrée *et normée* sur les données lues dans le RDD ``lignes`` :
 
    Quelles sont les trois plus grandes valeurs propres ? Appliquez une ACP centrée mais non normée sur les données de ``lignes``, comparez les trois plus grandes valeurs propres.
 
-.. ifconfig:: tpscala in ('public')
 
    .. admonition:: Correction
 
         .. code-block:: scala
          
          matSummary.variance
-         val matLignesNR = new RowMatrix(lignes.values)
-         val matCompPrincipalesNR = matLignesNR.computePrincipalComponents(3)
-         val projectionsNR = matLignesNR.multiply(matCompPrincipalesNR)
-         val matSummaryNR = projectionsNR.computeColumnSummaryStatistics()
-         matSummaryNR.variance
+         
 
 L'ACP centrée *et normée* sur l'échantillon simple ``lignesEch2`` de ``lignes`` :
 
@@ -204,29 +199,28 @@ L'ACP sur des données tridimensionnelles obtenues par tirage aléatoire suivant
 
    .. code-block:: scala
     
-    scala> import org.apache.spark.mllib.random.RandomRDDs
-    scala> import org.apache.spark.mllib.random.RandomRDDs
+    import org.apache.spark.mllib.random.RandomRDDs
+    simport org.apache.spark.mllib.random.RandomRDDs
     
-    scala> val normalRnd = RandomRDDs.normalVectorRDD(sc, 4601L, 3)
-    scala> val matRnd = new RowMatrix(normalRnd)
+    val normalRnd = RandomRDDs.normalVectorRDD(sc, 4601L, 3)
+    val matRnd = new RowMatrix(normalRnd)
     
-    scala> val matCompPrincRnd = matRnd.computePrincipalComponents(3)
-    scala> val projectionsRnd = matRnd.multiply(matCompPrincRnd)
-    scala> val matSummaryRnd = projectionsRnd.computeColumnSummaryStatistics()
+    val matCompPrincRnd = matRnd.computePrincipalComponents(3)
+    val projectionsRnd = matRnd.multiply(matCompPrincRnd)
+    val matSummaryRnd = projectionsRnd.computeColumnSummaryStatistics()
 
 .. admonition:: Question :
 
    Comparez entre elles les trois premières valeurs propres pour chacune des analyses effectuées. Commentez le résultat obtenu.
 
-.. ifconfig:: tpscala in ('public')
 
    .. admonition:: Correction :
 
         .. code-block:: scala
          
-         scala> matSummary.variance
-         scala> matSummaryEch2.variance
-         scala> matSummaryRnd.variance
+         matSummary.variance
+         matSummaryEch2.variance
+         matSummaryRnd.variance
         
         Les valeurs propres obtenues sur l'échantillon sont des approximations des valeurs propres obtenues sur les données complètes. Les valeurs propres obtenues sur les données aléatoires suivant une loi normale isotrope sont (pratiquement) égales, le nuage de points est sphérique ; les vecteurs propres ne sont pas utiles dans ce cas (une faible perturbation dans l'échantillon aléatoire suivant la loi normale isotrope aura comme conséquence un changement potentiellement fort dans les vecteurs propres associés aux trois plus grandes valeurs propres).
 
