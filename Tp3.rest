@@ -51,7 +51,6 @@ et ensuite, dans l'interpréteur de commandes Spark :
 
    Expliquez comment le RDD ``lignes`` est obtenu à partir du RDD ``spambase``.
 
-.. ifconfig:: tpscala in ('public')
 
    .. admonition:: Correction :
 
@@ -74,7 +73,6 @@ Nous obtiendrons d'abord deux RDD, ``lignesEch1`` et ``lignesEch2``, qui sont de
 
    Que pouvez-vous constater en comparant le nombre de lignes de ``lignesEch1`` ou ``lignesEch2`` et celui de ``lignes`` multiplié par la valeur de ``fraction`` correspondante ? Expliquez.
 
-.. ifconfig:: tpscala in ('public')
 
    .. admonition:: Correction :
 
@@ -200,7 +198,7 @@ L'ACP sur des données tridimensionnelles obtenues par tirage aléatoire suivant
    .. code-block:: scala
     
     import org.apache.spark.mllib.random.RandomRDDs
-    simport org.apache.spark.mllib.random.RandomRDDs
+    import org.apache.spark.mllib.random.RandomRDDs
     
     val normalRnd = RandomRDDs.normalVectorRDD(sc, 4601L, 3)
     val matRnd = new RowMatrix(normalRnd)
