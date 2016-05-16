@@ -237,7 +237,8 @@ Vérifiez si ``gnuplot`` est présent : entrez ``gnuplot`` dans une fenêtre ter
 
    .. code-block:: bash
     
-    [cloudera@quickstart ~]$ sudo yum install gnuplot
+    $  sudo apt-get install gnuplot-qt
+
 
 Gnuplot peut être utilisé avec des commandes en ligne ou avec des scripts. Pour écrire le script de base qui permettra la visualisation, ouvrez un éditeur (par ex. ``KWrite``) et copiez dans la fenêtre de l'éditeur le texte suivant :
 
