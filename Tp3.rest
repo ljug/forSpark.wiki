@@ -23,14 +23,12 @@ Nous travaillerons lors de cette séance sur des données `Spambase Data Set iss
 
     [cloudera@quickstart ~]$ mkdir -p tpacp/data
     [cloudera@quickstart ~]$ cd tpacp/data
-    [cloudera@quickstart data]$ wget https://archive.ics.uci.edu/ml/
-             machine-learning-databases/spambase/spambase.data --no-check-certificate
+    [cloudera@quickstart data]$ wget https://archive.ics.uci.edu/ml/machine-learning-databases/spambase/spambase.data --no-check-certificate
 
 Dans le fichier ``spambase.data``, chaque ligne contient un vecteur de 57 valeurs ``float`` et ensuite une étiquette de classe (0 ou 1). Pour lire ce fichier et créer la structure de données qui sera utilisée dans la suite, lancez ``spark-shell`` dans une nouvelle fenêtre terminal. Entrez
 
    .. code-block:: bash
 
-    [cloudera@quickstart ~]$ export PATH="$PATH:/usr/lib/spark/bin"
     [cloudera@quickstart ~]$ cd tpacp
     [cloudera@quickstart tpacp]$ spark-shell
 
