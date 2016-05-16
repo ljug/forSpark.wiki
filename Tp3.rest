@@ -250,12 +250,12 @@ Gnuplot peut être utilisé avec des commandes en ligne ou avec des scripts. Pou
     set xlabel "CP 1" 
     set ylabel "CP 2" 
     set zlabel "CP 3" 
-    splot "/home/cloudera/tpacp/data/acpspam/part-00000" using 1:2:3
+    splot "/home/rcp216/tpacp/data/acpspam/part-00000" using 1:2:3
     pause -1
     #
     set term x11 1
     set title "Projections donnees echantillon spambase" 
-    splot "/home/cloudera/tpacp/data/acpech2/part-00000" using 1:2:3
+    splot "/home/rcp216/tpacp/data/acpech2/part-00000" using 1:2:3
     pause -1
     #
     set term x11 2
