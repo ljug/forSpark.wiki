@@ -127,7 +127,6 @@ Pour un RDD de type (clé,valeur), l'échantillonnage stratifié permet de fixer
 
    Que constatez-vous concernant le rapport entre les nombres de valeurs pour chaque clé (chaque "strate") ? Expliquez.
 
-.. ifconfig:: tpscala in ('public')
 
    .. admonition:: Correction :
 
@@ -263,7 +262,7 @@ Gnuplot peut être utilisé avec des commandes en ligne ou avec des scripts. Pou
     splot "/home/cloudera/tpacp/data/acprnd/part-00000" using 1:2:3
     pause -1
 
-Enregistrez-le dans un fichier ``visualisation.gp`` dans le répertoire ``/home/cloudera/tpacp``
+Enregistrez-le dans un fichier ``gnu.sh`` dans le répertoire ``/home/rcp216/tpacp``
 
 Il est maintenant nécessaire d'enregistrer sur disque les données projetées, dans un format adapté à la lecture par ``gnuplot`` : un vecteur par lignes, composantes séparées par un espace (ou une tabulation). Pour cela, entrez les commandes suivantes :
 
@@ -271,7 +270,7 @@ Il est maintenant nécessaire d'enregistrer sur disque les données projetées, 
     
     // Enregistrement des projections des données spambase sur les 3 premières CP
     val projectionsTxt = projections.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
-    projectionsTxt.saveAsTextFile("tdata/acpspam")
+    projectionsTxt.saveAsTextFile("data/acpspam")
 
     // Enregistrement des projections des données de l'échantillon
     val projectionsEch2Txt = projectionsEch2.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
