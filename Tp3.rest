@@ -270,16 +270,16 @@ Il est maintenant nécessaire d'enregistrer sur disque les données projetées, 
    .. code-block:: scala
     
     // Enregistrement des projections des données spambase sur les 3 premières CP
-    scala> val projectionsTxt = projections.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
-    scala> projectionsTxt.saveAsTextFile("file:///home/cloudera/tpacp/data/acpspam")
+    val projectionsTxt = projections.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
+    projectionsTxt.saveAsTextFile("tdata/acpspam")
 
     // Enregistrement des projections des données de l'échantillon
-    scala> val projectionsEch2Txt = projectionsEch2.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
-    scala> projectionsEch2Txt.saveAsTextFile("file:///home/cloudera/tpacp/data/acpech2")
+    val projectionsEch2Txt = projectionsEch2.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
+    projectionsEch2Txt.saveAsTextFile("data/acpech2")
 
     // Enregistrement des projections des données aléatoires
-    scala> val projectionsRndTxt = projectionsRnd.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
-    scala> projectionsRndTxt.saveAsTextFile("file:///home/cloudera/tpacp/data/acprnd")
+    val projectionsRndTxt = projectionsRnd.rows.map(l => l.toString.filter(c => c != '[' & c != ']'))
+    projectionsRndTxt.saveAsTextFile("data/acprnd")
 
 Ces commandes ont créé des sous-répertoires ``acpspam``, ``acpech2`` et ``acprnd`` dans le répertoire ``/home/cloudera/tpacp/data``. Chacun de ces sous-répertoires contient un fichier avec les données correspondantes, portant le nom ``part-00000``.
 
