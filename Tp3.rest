@@ -182,23 +182,23 @@ L'ACP centrée *et normée* sur les données lues dans le RDD ``lignes`` :
 
         .. code-block:: scala
          
-         scala> matSummary.variance
-         scala> val matLignesNR = new RowMatrix(lignes.values)
-         scala> val matCompPrincipalesNR = matLignesNR.computePrincipalComponents(3)
-         scala> val projectionsNR = matLignesNR.multiply(matCompPrincipalesNR)
-         scala> val matSummaryNR = projectionsNR.computeColumnSummaryStatistics()
-         scala> matSummaryNR.variance
+         matSummary.variance
+         val matLignesNR = new RowMatrix(lignes.values)
+         val matCompPrincipalesNR = matLignesNR.computePrincipalComponents(3)
+         val projectionsNR = matLignesNR.multiply(matCompPrincipalesNR)
+         val matSummaryNR = projectionsNR.computeColumnSummaryStatistics()
+         matSummaryNR.variance
 
 L'ACP centrée *et normée* sur l'échantillon simple ``lignesEch2`` de ``lignes`` :
 
    .. code-block:: scala
     
-    scala> val centRedEch2 = new StandardScaler(withMean = true, withStd = true).fit(lignesEch2.values)
-    scala> val lignesCREch2 = centRedEch2.transform(lignesEch2.values)
-    scala> val matLignesEch2 = new RowMatrix(lignesCREch2)
-    scala> val matCompPrincEch2 = matLignesEch2.computePrincipalComponents(3)
-    scala> val projectionsEch2 = matLignesEch2.multiply(matCompPrincEch2)
-    scala> val matSummaryEch2 = projectionsEch2.computeColumnSummaryStatistics()
+    val centRedEch2 = new StandardScaler(withMean = true, withStd = true).fit(lignesEch2.values)
+    val lignesCREch2 = centRedEch2.transform(lignesEch2.values)
+    val matLignesEch2 = new RowMatrix(lignesCREch2)
+    val matCompPrincEch2 = matLignesEch2.computePrincipalComponents(3)
+    val projectionsEch2 = matLignesEch2.multiply(matCompPrincEch2)
+    val matSummaryEch2 = projectionsEch2.computeColumnSummaryStatistics()
 
 L'ACP sur des données tridimensionnelles obtenues par tirage aléatoire suivant une loi normale isotrope :
 
