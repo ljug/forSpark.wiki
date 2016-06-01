@@ -30,53 +30,52 @@ Exécutez les commandes suivantes pour créer environnement nécessaire. D'abord
 
    .. code-block:: bash
 
-    [cloudera@quickstart ?]$ cd
-    [cloudera@quickstart ~]$ mkdir -p tptexte/data
+    cd
+    mkdir -p tptexte/data
 
 Ensuite récuperez les données :
 
    .. code-block:: bash
 
-    [cloudera@quickstart ~]$ cd tptexte/data
-    [cloudera@quickstart data]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/enwiki.xml.bz2
-    [cloudera@quickstart data]$ bzip2 -d enwiki.xml.bz2
-    [cloudera@quickstart data]$ export PATH="$PATH:/usr/lib/spark/bin"
-    [cloudera@quickstart data]$ cd ..
+    cd tptexte/data
+    wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/enwiki.xml.bz2
+    bzip2 -d enwiki.xml.bz2
+    cd ..
 
 Il est nécessaire ensuite de construire un ``.jar`` qui inclut les librairies externes employées avec toutes leurs dépendences. Cela exige normalement d'installer et lancer l'outil Maven, et peut prendre jusqu'à 30 minutes. Afin de vous faire gagner ce temps, nous avons déjà préparé le ``.jar`` qui sera téléchargé. Pour cela, entrez les commandes suivantes dans une fenêtre terminal :
 
    .. code-block:: bash
 
-    [cloudera@quickstart tptexte]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/topDocsForTerms.scala
-    [cloudera@quickstart tptexte]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/deps.zip
-    [cloudera@quickstart tptexte]$ unzip deps.zip
-    [cloudera@quickstart tptexte]$ wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/lsa.jar 
+    wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/topDocsForTerms.scala
+    wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/deps.zip
+    unzip deps.zip
+    wget http://cedric.cnam.fr/~ferecatu/RCP216/tp/tptexte/lsa.jar 
 
 Si le ``.jar`` n'avait pas été déjà disponible, il aurait été nécessaire de le créer, en installant d'abord Maven et en l'exécutant ensuite. Les commandes qui auraient été nécessaires sont listées ci-dessous (**ne les exécutez pas** si vous avez récupéré déjà le ``jar``).
 
    .. code-block:: bash
 
-    [cloudera@quickstart tptexte]$ cd deps
-    [cloudera@quickstart deps]$ sudo yum install maven
-    [cloudera@quickstart deps]$ mvn package
-    [cloudera@quickstart deps]$ cd ..
+    cd deps
+    sudo apt-get install maven
+    mvn package
+    cd ..
 
-On lance ``spark-shell`` dans ``/home/cloudera/tptexte``, avec un peu plus de mémoire à sa disposition (1Go) et en ajoutant le fichier ``.jar`` avec les bonnes librairies et dépendances dans le chemin d'accès de ``Spark`` :
+On lance ``spark-shell`` dans ``/home/<votrecomte>/tptexte``, avec un peu plus de mémoire à sa disposition (1Go) et en ajoutant le fichier ``.jar`` avec les bonnes librairies et dépendances dans le chemin d'accès de ``Spark`` :
 
    .. code-block:: bash
 
-    [cloudera@quickstart tptexte]$ spark-shell --driver-memory 1g --jars lsa.jar
+    spark-shell --driver-memory 1g --jars lsa.jar
 
 Dans ``spark-shell`` on commence par importer les paquetages nécessaires :
 
    .. code-block:: scala
 
-    scala> import com.cloudera.datascience.lsa._
-    scala> import com.cloudera.datascience.lsa.ParseWikipedia._
-    scala> import com.cloudera.datascience.lsa.RunLSA._
-    scala> import org.apache.spark.mllib.linalg._
-    scala> import org.apache.spark.mllib.linalg.distributed.RowMatrix
-    scala> import breeze.linalg.{DenseMatrix => BDenseMatrix, DenseVector => BDenseVector, SparseVector => BSparseVector}
+    import com.cloudera.datascience.lsa._
+    import com.cloudera.datascience.lsa.ParseWikipedia._
+    import com.cloudera.datascience.lsa.RunLSA._
+    import org.apache.spark.mllib.linalg._
+    import org.apache.spark.mllib.linalg.distributed.RowMatrix
+    import breeze.linalg.{DenseMatrix => BDenseMatrix, DenseVector => BDenseVector, SparseVector => BSparseVector}
 
 Le TP utilise le projet Cloud9 pour lire la base de données Wikimedia en format XML et extraire les parties qui nous intéressent : les titres et les corps de texte. Nous utilisons aussi le projet Stanford Core NLP pour effectuer les traitements linguistiques necessaires (segmentation, étiquetage, lemmatisation). 
 
@@ -92,10 +91,10 @@ Nous construisons un RDD à partir des données situées sur le systeme de fichi
 
    .. code-block:: scala
     
-    scala> val wikixmlfile = "file:///home/cloudera/tptexte/data/enwiki.xml"
-    scala> val sampleSize = 0.3
-    scala> val xmlPages = ParseWikipedia.readFile(wikixmlfile, sc).sample(false, sampleSize, 11L)
-    scala> val plainText = xmlPages.filter(_ != null).flatMap(ParseWikipedia.wikiXmlToPlainText)
+    val wikixmlfile = "file:///home/<votrecompte>/tptexte/data/enwiki.xml"
+    val sampleSize = 0.3
+    val xmlPages = ParseWikipedia.readFile(wikixmlfile, sc).sample(false, sampleSize, 11L)
+    val plainText = xmlPages.filter(_ != null).flatMap(ParseWikipedia.wikiXmlToPlainText)
 
 Si vous voulez obtenir un échantillon différent à chaque fois que vous exécutez les commandes, enlevez le paramètre ``11L`` (``seed``). Inspectez les types de données des valeurs ``xmlPages`` et ``plainText``. Regardez le fichier source ``enwiki.xml`` et essayez de comprendre la chaîne de traitement (regardez aussi les sources en ``scala``, comme demandé précédemment).
 
@@ -107,12 +106,12 @@ Chaque élément de ``plainTexte`` est une chaîne de caractères (type ``string
 
    .. code-block:: scala
 
-    scala> val stopWords = sc.broadcast(ParseWikipedia.loadStopWords("file:///home/cloudera/tptexte/deps/lsa/src/main/resources/stopwords.txt")).value
-    scala> val lemmatized = plainText.mapPartitions(iter => {
+    val stopWords = sc.broadcast(ParseWikipedia.loadStopWords("file:///home/VotreComte/tptexte/deps/lsa/src/main/resources/stopwords.txt")).value
+    val lemmatized = plainText.mapPartitions(iter => {
                val pipeline = ParseWikipedia.createNLPPipeline();
                iter.map{ case(title, contents) => (title, ParseWikipedia.plainTextToLemmas(contents, stopWords, pipeline))};
            })
-    scala> val filtered = lemmatized.filter(_._2.size > 1)
+    val filtered = lemmatized.filter(_._2.size > 1)
 
 Quel est le rôle de la dernière commande ?
 
@@ -124,8 +123,8 @@ Maintenant nous sommes prêts à calculer la matrice TF-IDF de la base de donné
 
    .. code-block:: scala
 
-    scala> val numTerms = 1000 // nombre de termes à garder (les plus fréquents)
-    scala> val (termDocMatrix, termIds, docIds, idfs) = ParseWikipedia.termDocumentMatrix(filtered, stopWords, numTerms, sc)
+    val numTerms = 1000 // nombre de termes à garder (les plus fréquents)
+    val (termDocMatrix, termIds, docIds, idfs) = ParseWikipedia.termDocumentMatrix(filtered, stopWords, numTerms, sc)
 
 Quelle est l'expression exacte du TF-IDF calculé (regarder les sources en ``scala``) ?
 
@@ -133,7 +132,7 @@ Nous utiliserons beaucoup cette matrice par la suite, nous la garderons donc en 
 
    .. code-block:: scala
 
-    scala> termDocMatrix.cache()
+    termDocMatrix.cache()
 	
 
 Calcul de LSA et inspection des résultats
@@ -151,17 +150,17 @@ La décomposition est paramétrée par *k*, le nombre de concepts à garder. Si 
 
    .. code-block:: scala
 
-    scala> val mat = new RowMatrix(termDocMatrix)
-    scala> val k = 200 // nombre de valeurs singuliers à garder
-    scala> val svd = mat.computeSVD(k, computeU=true)
+    val mat = new RowMatrix(termDocMatrix)
+    val k = 200 // nombre de valeurs singuliers à garder
+    val svd = mat.computeSVD(k, computeU=true)
 
 En utilisant cette décompostion, nous pouvons afficher les concepts importants : 
 
    .. code-block:: scala
 
-    scala> val topConceptTerms = RunLSA.topTermsInTopConcepts(svd, 10, 10, termIds)
-    scala> val topConceptDocs = RunLSA.topDocsInTopConcepts(svd, 10, 10, docIds)
-    scala> for ((terms, docs) <- topConceptTerms.zip(topConceptDocs)) {
+    val topConceptTerms = RunLSA.topTermsInTopConcepts(svd, 10, 10, termIds)
+    val topConceptDocs = RunLSA.topDocsInTopConcepts(svd, 10, 10, docIds)
+    for ((terms, docs) <- topConceptTerms.zip(topConceptDocs)) {
               println("Concept terms: " + terms.map(_._1).mkString(", "));
               println("Concept docs: " + docs.map(_._1).mkString(", "));
               println();
