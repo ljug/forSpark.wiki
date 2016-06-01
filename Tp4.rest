@@ -106,7 +106,7 @@ Chaque élément de ``plainTexte`` est une chaîne de caractères (type ``string
 
    .. code-block:: scala
 
-    val stopWords = sc.broadcast(ParseWikipedia.loadStopWords("file:///home/VotreComte/tptexte/deps/lsa/src/main/resources/stopwords.txt")).value
+    val stopWords = sc.broadcast(ParseWikipedia.loadStopWords("deps/lsa/src/main/resources/stopwords.txt")).value
     val lemmatized = plainText.mapPartitions(iter => {
                val pipeline = ParseWikipedia.createNLPPipeline();
                iter.map{ case(title, contents) => (title, ParseWikipedia.plainTextToLemmas(contents, stopWords, pipeline))};
