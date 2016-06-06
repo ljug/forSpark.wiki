@@ -21,11 +21,12 @@ Ouvrez une fenêtre terminal (nous l'appellerons "fenêtre de contrôle" dans la
 
    .. code-block:: bash
     
-    [cloudera@quickstart ~]$ mkdir -p tpflux/data
-    [cloudera@quickstart ~]$ cd tpflux/data
-    [cloudera@quickstart ~]$ export PATH="$PATH:/usr/lib/spark/bin"
-    [cloudera@quickstart data]$ wget http://cedric.cnam.fr/~crucianm/src/full.zip
-    [cloudera@quickstart data]$ unzip full.zip
+    mkdir -p tpflux/data
+    cd tpflux/data
+    
+    wget http://cedric.cnam.fr/~crucianm/src/full.zip
+    unzip full.zip
+    ls -lR ~/tpflux/data
 
 La commande ``unzip full.zip`` crée un répertoire ``full`` dans ``data``, dans lequel se trouvent 1000 fichiers de 100 données tridimensionnelles chacun, qui correspondent aux "tranches" du flux de données traitées par la classification automatique de flux (*streaming k-means*).
 
@@ -38,21 +39,21 @@ Pour votre information, ces 100.000 données tridimensionnelles dans 7 groupes o
     import org.apache.spark.mllib.util.KMeansDataGenerator
     
     // Génération des données
-    scala> val donneesGenerees = KMeansDataGenerator.generateKMeansRDD(sc, 100000, 7, 3, 5, 1)
-    scala> val donnees = donneesGenerees.map(s => Vectors.dense(s)).cache()
+    val donneesGenerees = KMeansDataGenerator.generateKMeansRDD(sc, 100000, 7, 3, 5, 1)
+    val donnees = donneesGenerees.map(s => Vectors.dense(s)).cache()
 
     // Enregistrement des données dans un fichier texte
-    scala> val donneesTxt = donnees.map(l => l.toString)
-    scala> donneesTxt.saveAsTextFile("file:///home/cloudera/tpflux/data/donnees")
+    val donneesTxt = donnees.map(l => l.toString)
+    donneesTxt.saveAsTextFile("file://~/tpflux/data/donnees")
 
 Toujours pour votre information, ces données ont ensuite été transformées : les lignes du fichier ``data/donnees/part-00000`` ont été retriées dans un ordre aléatoire avec l'utilitaire linux ``shuf`` et ensuite découpées en groupes de 100 lignes dans des fichiers différents dans le répertoire ``full/`` (**attention, n'entrez pas ces commandes, vous avez déjà ces données**) :
 
    .. code-block:: bash
     
-    [cloudera@quickstart tpflux]$ shuf data/donnees/part-00000 > alldatashuffle
-    [cloudera@quickstart tpflux]$ cd data
-    [cloudera@quickstart data]$ mkdir full
-    [cloudera@quickstart data]$ split -l 100 -a 3 alldatashuffle full/
+    shuf data/donnees/part-00000 > alldatashuffle
+    cd data
+    mkdir full
+    split -l 100 -a 3 alldatashuffle full/
 
 
 Préparation des scripts nécessaires
@@ -84,9 +85,9 @@ Il est ensuite nécessaire de rendre ce fichier ``prepfiles.sh`` exécutable. Po
 
    .. code-block:: bash
     
-    [cloudera@quickstart data]$ chmod a+x prepfiles.sh
+    chmod a+x prepfiles.sh
 
-Les résultats seront affichés avec ``gnuplot`` ; pour que l'affichage puisse être mis à jour après le traitement de chaque nouvelle "tranche" du flux, nous utiliserons ``gnuplot`` avec un fichier script ``show.gp`` dans lequel nous incluerons l'instruction ``reread``. Pour écrire ce script gnuplot, ouvrez un éditeur de texte, copiez dans cet éditeur les lignes suivantes et enregistrez le fichier sous le nom ``show.gp`` dans le répertoire ``/home/cloudera/tpflux/data`` :
+Les résultats seront affichés avec ``gnuplot`` ; pour que l'affichage puisse être mis à jour après le traitement de chaque nouvelle "tranche" du flux, nous utiliserons ``gnuplot`` avec un fichier script ``show.gp`` dans lequel nous incluerons l'instruction ``reread``. Pour écrire ce script gnuplot, ouvrez un éditeur de texte, copiez dans cet éditeur les lignes suivantes et enregistrez le fichier sous le nom ``show.gp`` dans le répertoire ``~/tpflux/data`` :
 
    .. code-block:: bash
     
@@ -109,55 +110,55 @@ Regardez d'abord `streaming k-means <https://spark.apache.org/docs/latest/mllib-
    .. code-block:: scala
     
     // Importation des librairies
-    scala> import org.apache.spark._
-    scala> import org.apache.spark.streaming._
-    scala> import org.apache.spark.mllib.linalg.Vectors
-    scala> import org.apache.spark.mllib.regression.LabeledPoint
-    scala> import org.apache.spark.mllib.clustering.StreamingKMeans
+    import org.apache.spark._
+    import org.apache.spark.streaming._
+    import org.apache.spark.mllib.linalg.Vectors
+    import org.apache.spark.mllib.regression.LabeledPoint
+    import org.apache.spark.mllib.clustering.StreamingKMeans
     
     // Création du StreamingContext : le flux sera découpés en "tranches" de 10 secondes,
     //   chaque tranche sera un RDD
-    scala> val ssc = new StreamingContext(sc, Seconds(10))
+    val ssc = new StreamingContext(sc, Seconds(10))
     
     // Lecture du flux de données d'entree : les nouveaux fichiers déposés dans
     //   "data/stream" seront rassemblés dans un RDD toutes les 10s et traités
-    scala> val trainingData = ssc.textFileStream("file:///home/cloudera/tpflux/data/stream").map(Vectors.parse)
+    val trainingData = ssc.textFileStream("file:///home/cloudera/tpflux/data/stream").map(Vectors.parse)
     
     // Paramétrage de Streaming k-means
-    scala> val numDimensions = 3   // données 3D
-    scala> val numClusters = 7     // recherche de 7 groupes
-    scala> val model = new StreamingKMeans()  // création d'un modèle
+    val numDimensions = 3   // données 3D
+    val numClusters = 7     // recherche de 7 groupes
+    val model = new StreamingKMeans()  // création d'un modèle
     // Initialisation des paramètres du modèle
-    scala> model.setK(numClusters)
-    scala> model.setDecayFactor(0.5)
-    scala> model.setRandomCenters(numDimensions, 0.0)
+    model.setK(numClusters)
+    model.setDecayFactor(0.5)
+    model.setRandomCenters(numDimensions, 0.0)
     
     // Indication du flux sur lequel le modèle est appris (les groupes sont trouvés)
-    scala> model.trainOn(trainingData)
+    model.trainOn(trainingData)
     
     // Indication du flux sur lequel les prédictions sont faites par le modèle
-    scala> model.predictOn(trainingData).foreachRDD(rdd => rdd.saveAsTextFile("file:///home/cloudera/tpflux/data/indices"))
+    model.predictOn(trainingData).foreachRDD(rdd => rdd.saveAsTextFile("file://~/tpflux/data/indices"))
 
 Pour démarrer le traitement, dans la fenêtre de contrôle entrez (démarrage de la "source" du flux) :
     
    .. code-block:: bash
     
-    [cloudera@quickstart data]$ mkdir stream
-    [cloudera@quickstart data]$ mkdir points
-    [cloudera@quickstart data]$ ./prepfiles.sh full stream points
+    mkdir stream
+    mkdir points
+    ./prepfiles.sh full stream points
 
 Ensuite (rapidement), dans la fenêtre Spark, entrez (démarrage du traitement du flux) :
 
    .. code-block:: scala
     
-    scala> ssc.start()
+    ssc.start()
     
 Enfin, ouvrez une autre fenêtre terminal (nous l'appellerons fenêtre Gnuplot) et entrez (démarrage de la visualisation des résultats) :
 
    .. code-block:: bash
     
-    [cloudera@quickstart ~]$ cd tpflux/data
-    [cloudera@quickstart data]$ gnuplot show.gp
+    cd tpflux/data
+    gnuplot show.gp
 
 Regardez l'évolution du graphique affiché par ``gnuplot``.
 
@@ -165,7 +166,7 @@ Pour arrêter le processus, entrez d'abord dans la fenêtre Spark (arrêt du ``S
 
    .. code-block:: scala
     
-    scala> ssc.stop(false,true)
+    ssc.stop(false,true)
 
 Ensuite entrez Ctrl-C (appuyez simultanément sur les touches 'Ctrl' et 'c' du clavier) dans la fenêtre de contrôle et enfin Ctrl-C dans la fenêtre Gnuplot. Si vous voulez conserver la visualisation courante, évitez d'arrêter ``gnuplot`` avec Ctrl-C, modifiez le nom du fichier à afficher (``donneesGnuplot.txt``) dans ``prepfiles.sh`` et dans ``show.gp``, ouvrez une autre fenêtre terminal et lancez ``gnuplot`` dans cette autre fenêtre la prochaine fois.
 
@@ -173,22 +174,22 @@ Pour relancer tout le processus, il est nécessaire de faire d'abord un peu de n
 
    .. code-block:: bash
     
-    [cloudera@quickstart data]$ rm -f stream/* points/* donneesGnuplot.txt
-    [cloudera@quickstart data]$ rm -rf indices
+    rm -f stream/* points/* donneesGnuplot.txt
+    rm -rf indices
 
 Il est ensuite nécessaire de recréer un StreamingContext et un modèle. Dans la fenêtre Spark, entrez :
 
    .. code-block:: scala
     
-    scala> val ssc = new StreamingContext(sc, Seconds(10))
+    val ssc = new StreamingContext(sc, Seconds(10))
     
-    scala> val trainingData = ssc.textFileStream("file:///home/cloudera/tpflux/data/stream").map(Vectors.parse)
-    scala> val model = new StreamingKMeans()  // création d'un modèle
-    scala> model.setK(numClusters)
-    scala> model.setDecayFactor(0.5)
-    scala> model.setRandomCenters(numDimensions, 0.0)
-    scala> model.trainOn(trainingData)
-    scala> model.predictOn(trainingData).foreachRDD(rdd => rdd.saveAsTextFile("file:///home/cloudera/tpflux/data/indices"))
+    val trainingData = ssc.textFileStream("file:///home/cloudera/tpflux/data/stream").map(Vectors.parse)
+    val model = new StreamingKMeans()  // création d'un modèle
+    model.setK(numClusters)
+    model.setDecayFactor(0.5)
+    model.setRandomCenters(numDimensions, 0.0)
+    model.trainOn(trainingData)
+    model.predictOn(trainingData).foreachRDD(rdd => rdd.saveAsTextFile("file:///home/cloudera/tpflux/data/indices"))
 
 Enfin, relancez dans le même ordre qu'au début.
 
