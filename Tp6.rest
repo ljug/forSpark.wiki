@@ -82,16 +82,16 @@ citations sur le serveur FTP du NIH.
 
   .. code-block:: bash 
 
-    [cloudera@quickstart ~]$ mkdir -p tpgraphes/medline_data
-    [cloudera@quickstart ~]$ cd tpgraphes/medline_data
-    [cloudera@quickstart medline_data]$ wget ftp://ftp.nlm.nih.gov/nlmdata/sample/medline/*.gz
+    mkdir -p tpgraphes/medline_data
+    cd tpgraphes/medline_data
+    wget ftp://ftp.nlm.nih.gov/nlmdata/sample/medline/*.gz
 
 Décompressons les fichiers et regardons leur taille.
 
   .. code-block:: bash 
 
-    [cloudera@quickstart medline_data]$ gunzip *.gz
-    [cloudera@quickstart medline_data]$ ls -ltr
+    gunzip *.gz
+    ls -ltr
 
 **
 
@@ -136,8 +136,8 @@ dossier tpgraphes et ouvrez spark-shell ainsi :
 
    .. code-block:: bash
 
-    [cloudera@quickstart medline_data]$ cd ..
-    [cloudera@quickstart tpgraphes]$ spark-shell --driver-memory 1g --jars lsa.jar
+    cd ..
+    spark-shell --driver-memory 1g --jars lsa.jar
 
 Dans `spark-shell`, on commence par importer les paquetages nécessaires :
 
